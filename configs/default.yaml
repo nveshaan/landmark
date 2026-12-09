@@ -1,7 +1,7 @@
 # Full benchmark: homophilous + heterophilous datasets, both feature regimes.
 data_root: data
 results_dir: results
-device: auto
+device: mps    # mps | cuda | cpu | auto
 
 datasets:
   # homophilous

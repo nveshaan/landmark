@@ -18,11 +18,12 @@ def main():
     ap.add_argument("--decoders", nargs="*")
     ap.add_argument("--seeds", nargs="*", type=int)
     ap.add_argument("--results-dir")
+    ap.add_argument("--device", help="torch device: mps (default) | cuda | cpu | auto")
     ap.add_argument("--dry-run", action="store_true", help="only count jobs")
     a = ap.parse_args()
     cfg = load_config(a.config, {"datasets": a.datasets, "selectors": a.selectors,
                                  "decoders": a.decoders, "seeds": a.seeds,
-                                 "results_dir": a.results_dir})
+                                 "results_dir": a.results_dir, "device": a.device})
     log = setup_logging(cfg["results_dir"], "run")
     if a.dry_run:
         jobs = plan_jobs(cfg)

@@ -9,7 +9,7 @@ import yaml
 DEFAULTS: dict = {
     "data_root": "data",
     "results_dir": "results",
-    "device": "auto",          # auto | cpu | cuda
+    "device": "mps",           # mps | cuda | cpu | auto
     "num_threads": 0,          # 0 = leave torch default
     "continue_on_error": True,
     "datasets": ["cora", "roman-empire"],
