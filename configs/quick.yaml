@@ -1,0 +1,11 @@
+# Sanity check (minutes on a laptop CPU): one homophilous + one heterophilous dataset.
+data_root: data
+results_dir: results_quick
+datasets: [cora, roman-empire]
+feature_modes: [original]
+seeds: [0, 1, 2]
+budget_multipliers: [1, 5]
+selectors: [random, stratified, degree, pagerank, kcenter, featprop,
+            leverage, vopt, el2n_easy, lags]
+decoders: [mlp, gprgnn]
+decoder_params: {epochs: 100}

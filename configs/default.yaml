@@ -1,0 +1,29 @@
+# Full benchmark: homophilous + heterophilous datasets, both feature regimes.
+data_root: data
+results_dir: results
+device: auto
+
+datasets:
+  # homophilous
+  - cora
+  - citeseer
+  - pubmed
+  - amazon-photo
+  - coauthor-cs
+  # heterophilous (Platonov et al., ICLR 2023)
+  - roman-empire
+  - amazon-ratings
+  - minesweeper
+  - tolokers
+  - questions
+  # optional, need `pip install ogb`: ogbn-arxiv, arxiv-year
+
+feature_modes: [original, structural]   # structural = feature-scarce setting
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+test_fraction: 0.3
+budget_multipliers: [1, 2, 5, 10, 20]   # k = multiplier x number of classes
+include_full_pool_ceiling: true
+
+selectors: [random, stratified, degree, pagerank, kcenter, featprop,
+            leverage, vopt, el2n_easy, lags, lass, lass_noref, lass_lowfreq]
+decoders: [mlp, gcn, gprgnn]

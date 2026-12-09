@@ -1,0 +1,499 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{booktabs,multirow,array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\newtheorem{problem}{Problem}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Y}{\mathbf{Y}}
+\newcommand{\Z}{\mathbf{Z}}
+\newcommand{\W}{\mathbf{W}}
+\newcommand{\M}{\mathbf{M}}
+\newcommand{\G}{\mathbf{G}}
+\newcommand{\Hm}{\mathbf{H}}
+\newcommand{\Ah}{\hat{\mathbf{A}}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{[#1]}}
+
+\title{Label-Aware Landmark Selection for Label Recovery on Graphs\\[4pt]
+\large Problem, Method, Theory and Benchmark Protocol (working draft v0.1)}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the following problem. The labels of all nodes of a graph are known,
+but only $k$ of them may be revealed. Which $k$ \emph{landmark} nodes should be
+revealed so that a fixed inference algorithm (the \emph{decoder}) recovers the
+labels of all other nodes as accurately as possible? Unlike graph active
+learning, the selector knows every label. Its optimum therefore \emph{upper-bounds}
+any active-learning method using the same decoder and budget, and the budget
+needed for a target accuracy measures how hard the labeling is. We propose
+\textsc{LASS} (Label-Aligned Spectral Sampling). It selects, by greedy forward
+regression, a small basis of graph eigenvectors (from both ends of the
+spectrum) and label-weighted low- and high-pass filtered features that captures
+the label energy. It then picks well-conditioned landmarks for that basis by
+Q-DEIM (pivoted QR), and fills the remaining budget by label-aware greedy
+selection with frozen seeds. The reconstruction error splits into a basis
+factor and a sampling factor, giving an a priori accuracy guarantee for a
+reference spectral decoder that refinement never weakens. We also introduce
+spectral label profiles to show where a labeling lives in the graph spectrum,
+and describe a resumable benchmark protocol for homophilous and heterophilous
+graphs.
+\end{abstract}
+
+\section{Introduction}
+Graph active learning asks which nodes to label when the labels are
+\emph{unknown} \citep{cai2017age,wu2019featprop,zhang2021grain,zhang2021rim,ma2026learnal}.
+We study the complementary setting, where the labels are \emph{known} and the
+question is which $k$ of them are the most informative to reveal. This setting
+is close to machine teaching \citep{zhu2015teaching}. It has three uses:
+\begin{enumerate}
+  \item \textbf{An optimality yardstick for active learning.} The best $k$-set
+  for a decoder is an upper bound for every active-learning method with that
+  decoder and budget. Its difference from a method is that method's
+  \emph{optimality gap}.
+  \item \textbf{Label complexity.} The smallest $k$ that reaches a target
+  fraction of full-label performance characterises how hard a graph's labeling is.
+  \item \textbf{Monitoring.} When labels are expensive to observe at run time
+  (testing, auditing, sensing), past fully labelled snapshots can be used to
+  decide which nodes to observe.
+\end{enumerate}
+Heterophily makes the problem non-trivial. Under homophily, central and
+well-spread nodes are good landmarks, and label propagation decodes them well
+\citep{zhou2004lgc}. Under heterophily, what a landmark reveals depends on
+class-compatibility patterns, and label-agnostic structural heuristics
+(degree, PageRank \citep{page1999pagerank}) and coverage heuristics
+\citep{sener2018coreset} can fail.
+
+\section{Problem formulation}\label{sec:problem}
+Let $G=(V,E)$ be a graph with $|V|=n$, adjacency $\mathbf{A}$, and normalised
+adjacency $\Ah=\mathbf{D}^{-1/2}(\mathbf{A}+\mathbf{I})\mathbf{D}^{-1/2}$. Node
+features are $\mathbf{X}\in\R^{n\times d}$; the \emph{feature-scarce} regime
+replaces $\mathbf{X}$ by structural features. Labels are $y\in[C]^n$, and all
+of them are known to the selector. A \emph{decoder} $f$ is a fixed, fully
+specified inference algorithm (architecture, training procedure and
+hyperparameters) that maps $(G,\mathbf{X},S,y_S)$ to predictions $\hat y^f(S)\in[C]^n$.
+The decoder receives no other information.
+
+\paragraph{Evaluation protocol.}
+To compare selectors on identical nodes, we fix a stratified test set
+$T\subset V$ for each seed. Selection is restricted to the \emph{pool}
+$P=V\setminus T$, and selectors may read only the pool labels $y_P$. The
+quality of a set is
+\begin{equation}
+Q_f(S)\;=\;\mathbb{E}_{\xi}\big[\,\mathcal{M}\big(\hat y^f_T(S;\xi),\,y_T\big)\big],
+\end{equation}
+where $\mathcal{M}$ is the dataset's standard metric (accuracy, or ROC-AUC for
+binary imbalanced datasets) and $\xi$ is the decoder's training randomness.
+
+\begin{problem}[Optimal landmark selection]\label{prob:main}
+Given $G,\mathbf{X},y_P,k$ and a decoder $f$, find
+$S^\star_f\in\arg\max_{S\subseteq P,\ |S|=k} Q_f(S)$.
+\end{problem}
+
+\begin{definition}[Label complexity]
+$k_\varepsilon(G,\mathbf{X},y,f)=\min\{k:\max_{|S|=k}Q_f(S)\ge(1-\varepsilon)\,Q_f(P)\}$,
+where $Q_f(P)$ is the quality obtained by revealing the whole pool (the
+\emph{full-pool ceiling}).
+\end{definition}
+
+\section{Method: LASS}\label{sec:method}
+\textsc{LASS} (Label-Aligned Spectral Sampling) rests on one observation.
+Suppose the labels are well approximated in an $r$-dimensional basis $\mathbf{U}$.
+Then landmarks that make the corresponding $r$ rows of $\mathbf{U}$
+well-conditioned allow stable reconstruction, and the reconstruction error
+splits into a \emph{basis} factor and a \emph{sampling} factor
+(\cref{thm:bound}). Steps 1--2 control the first factor, Step 3 the second, and
+Step 4 improves the empirical quality without weakening the bound.
+\Cref{alg:lass} summarises the method.
+
+\paragraph{Step 1: candidate basis (label-free).}
+The candidate matrix $\boldsymbol{\Phi}\in\R^{n\times m}$ stacks three kinds of
+vectors:
+\begin{itemize}
+  \item the constant vector;
+  \item $r_0$ eigenvectors of $\mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}$ from
+  \emph{each} end of the spectrum (low graph frequencies capture homophily, high
+  ones capture heterophily);
+  \item low- and high-pass filtered features
+  $[\mathbf{X}_w,\Ah\mathbf{X}_w,\Ah^2\mathbf{X}_w,(\mathbf{I}-\Ah)\mathbf{X}_w,(\mathbf{I}-\Ah)^2\mathbf{X}_w]$.
+\end{itemize}
+Here $\mathbf{X}_w$ rescales each (dimension-reduced) feature $j$ by
+$\sqrt{w_j}$, where $w_j$ is the log-loss reduction of a \emph{one-feature}
+logistic regression over the class-prior baseline, computed on pool labels. In
+the feature-scarce regime, $\mathbf{X}$ is replaced by spectral features.
+
+\paragraph{Step 2: label-aligned basis.}
+Greedy forward regression (orthogonal matching pursuit) selects $r$ columns
+$I\subseteq[m]$ of $\boldsymbol{\Phi}$. At each step it adds the column whose
+component orthogonal to the current span captures the most residual label
+energy on the pool. It stops when a fraction $\rho$ of $\|\Y_P\|_F^2$ is
+captured, or when $r=r_{\max}=\lfloor k/\beta\rfloor$ (oversampling factor
+$\beta=2$). The selected columns are re-orthonormalised on the pool rows,
+$\mathbf{U}=\boldsymbol{\Phi}_I\mathbf{T}$ with $\mathbf{U}_P^\top\mathbf{U}_P=\mathbf{I}_r$.
+The basis thus adapts to the data: on homophilous graphs it picks smooth
+eigenvectors, on graphs whose labels follow the high-frequency end it picks
+oscillating ones, and otherwise it picks label-relevant filtered features.
+
+\paragraph{Step 3: Q-DEIM seeding.}
+The first $r$ pivots of a column-pivoted QR factorisation of
+$\mathbf{U}_P^\top$ give seeds $S_0$ (Q-DEIM \citep{drmac2016qdeim}). These keep
+$\nu(S):=\|\mathbf{U}_S^{+}\|_2$ small. Missing classes are then added to
+guarantee class coverage.
+
+\paragraph{Step 4: label-aware refinement with frozen seeds.}
+The remaining $k-|S_0|$ landmarks are chosen by label-aware greedy selection
+with 1-swap local search on a ridge surrogate over the multi-hop
+representation $\Z$ (\cref{sec:refine}; this was our earlier stand-alone
+method, LAGS). Seeds are never swapped out, so by \cref{lem:mono} the
+guarantee of Step 3 carries over to the final set.
+
+\begin{algorithm}[t]
+\caption{LASS: Label-Aligned Spectral Sampling}\label{alg:lass}
+\begin{algorithmic}[1]
+\Require graph, base features, pool $P$ with labels $\Y_P$, budget $k$; $r_0,\rho,\beta$
+\State $\boldsymbol{\Phi}\gets[\mathbf{1},\ \text{eigvecs (both ends)},\ \text{filtered }\mathbf{X}_w]$ \Comment{Step 1}
+\State $I\gets$ forward regression of $\Y_P$ on $\boldsymbol{\Phi}_P$ until energy $\ge\rho$ or $|I|=\lfloor k/\beta\rfloor$ \Comment{Step 2}
+\State $\mathbf{U}\gets\boldsymbol{\Phi}_I\mathbf{T}$ with $\mathbf{U}_P^\top\mathbf{U}_P=\mathbf{I}$
+\State $S_0\gets$ first $r$ pivots of $\mathrm{QRCP}(\mathbf{U}_P^\top)$;\ add one node per missing class \Comment{Step 3}
+\State $S\gets$ label-aware greedy + 1-swap on $\Z$ from $S_0$, seeds frozen, until $|S|=k$ \Comment{Step 4}
+\State \Return $S$ and the certificate $(1+\nu(S))\,\|\Y_P-\mathbf{U}_P\mathbf{U}_P^\top\Y_P\|_F$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Refinement engine: closed-form greedy updates}\label{sec:refine}
+Step 4 uses ridge regression on a representation $\Z$ (the multi-hop
+representation: PCA of
+$[\mathbf{X}_0,\Ah\mathbf{X}_0,\Ah^2\mathbf{X}_0,(\mathbf{I}-\Ah)\mathbf{X}_0,(\mathbf{I}-\Ah)^2\mathbf{X}_0]$,
+$r{=}64$, plus a bias column):
+\begin{equation}
+\W(S)=\big(\Z_S^\top\Z_S+\lambda\mathbf{I}\big)^{-1}\Z_S^\top\Y_S,\qquad
+\mathcal{L}(S)=\big\|\Y_P-\Z_P\W(S)\big\|_F^2 .
+\end{equation}
+Let $\M=(\Z_S^\top\Z_S+\lambda\mathbf{I})^{-1}$, $\G=\Z_P^\top\Z_P$,
+$\Hm=\Z_P^\top\Y_P$ and $\mathbf{R}=\G\W-\Hm$.
+
+\begin{proposition}[Exact marginal change]\label{prop:update}
+For a candidate $v\notin S$ with feature row $\mathbf{z}$ and one-hot label
+$\mathbf{y}$, let $\mathbf{u}=\M\mathbf{z}$, $d=1+\mathbf{z}^\top\mathbf{u}$
+and $\mathbf{e}=\mathbf{y}-\W^\top\mathbf{z}$. Then
+$\W(S\cup\{v\})=\W+\tfrac{1}{d}\mathbf{u}\mathbf{e}^\top$ and
+\[
+\mathcal{L}(S\cup\{v\})-\mathcal{L}(S)=\frac{2\,\mathbf{e}^\top\mathbf{R}^\top\mathbf{u}}{d}+\frac{(\mathbf{u}^\top\G\mathbf{u})\,\|\mathbf{e}\|^2}{d^2}.
+\]
+Removal is the mirror update with $d'=1-\mathbf{z}^\top\mathbf{u}$ and
+$\W(S\setminus\{v\})=\W-\tfrac{1}{d'}\mathbf{u}\mathbf{e}^\top$.
+\end{proposition}
+\begin{proof}
+Sherman--Morrison gives $\M'=\M-\mathbf{u}\mathbf{u}^\top/d$. With
+$\mathbf{u}^\top\Z_S^\top\Y_S=\mathbf{z}^\top\W$ and
+$\mathbf{u}^\top\mathbf{z}=d-1$, it follows that
+$\W'=\W+\mathbf{u}(\mathbf{y}-\W^\top\mathbf{z})^\top/d$. Expanding
+$\mathcal{L}=\|\Y_P\|^2-2\tr(\W^\top\Hm)+\tr(\W^\top\G\W)$ at $\W'$ gives the
+change. The removal case is identical with the sign of the rank-one term
+reversed. The code checks both formulas against direct refits.
+\end{proof}
+Each candidate costs $O(r^2+rC)$, and all candidates in a step are scored in one
+vectorised pass.
+
+\section{Theory}\label{sec:theory}
+Let $\mathbf{U}$ be the basis of Steps 1--2 ($\mathbf{U}_P^\top\mathbf{U}_P=\mathbf{I}_r$), and write
+\[
+\Y_P=\mathbf{U}_P\mathbf{B}+\mathbf{E}_P,\qquad \mathbf{B}=\mathbf{U}_P^\top\Y_P,\quad \mathbf{U}_P^\top\mathbf{E}_P=\mathbf{0},
+\]
+so $\|\mathbf{E}_P\|_F^2$ is the label energy the basis misses. For
+$S\subseteq P$ with $\operatorname{rank}(\mathbf{U}_S)=r$, the \emph{reference
+spectral decoder} is $\hat\Y=\mathbf{U}\,\mathbf{U}_S^{+}\Y_S$, and
+$\nu(S)=\|\mathbf{U}_S^{+}\|_2=1/\sigma_{\min}(\mathbf{U}_S)$.
+
+\begin{theorem}[Two-factor reconstruction bound]\label{thm:bound}
+$\|\Y_P-\hat\Y_P\|_F\le\big(1+\nu(S)\big)\,\|\mathbf{E}_P\|_F.$
+\end{theorem}
+\begin{proof}
+Since $\mathbf{U}_S$ has full column rank, $\mathbf{U}_S^{+}\mathbf{U}_S=\mathbf{I}$, so
+$\hat\Y_P=\mathbf{U}_P\mathbf{U}_S^{+}(\mathbf{U}_S\mathbf{B}+\mathbf{E}_S)=\mathbf{U}_P\mathbf{B}+\mathbf{U}_P\mathbf{U}_S^{+}\mathbf{E}_S$.
+Hence $\Y_P-\hat\Y_P=\mathbf{E}_P-\mathbf{U}_P\mathbf{U}_S^{+}\mathbf{E}_S$. Use
+$\|\mathbf{U}_P\|_2=1$ and $\|\mathbf{E}_S\|_F\le\|\mathbf{E}_P\|_F$ (the rows of
+$\mathbf{E}_S$ are a subset of those of $\mathbf{E}_P$).
+\end{proof}
+
+\begin{corollary}[Accuracy guarantee]\label{cor:acc}
+The number of pool nodes misclassified by $\arg\max\hat\Y$ is at most
+$2\,(1+\nu(S))^2\,\|\mathbf{E}_P\|_F^2$. If $\mathbf{E}_P=\mathbf{0}$ and
+$\operatorname{rank}(\mathbf{U}_S)=r$, the pool labels are recovered exactly.
+\end{corollary}
+\begin{proof}
+If node $v$ with class $c$ is predicted as $c'\neq c$, then $\hat y_{c'}\ge\hat y_c$, and
+$\|\hat{\mathbf{y}}_v-\mathbf{e}_c\|^2\ge(1-\hat y_c)^2+\hat y_{c'}^2\ge\min_{b\ge a}\{(1-a)^2+b^2\}=\tfrac12$.
+Sum over misclassified nodes and apply \cref{thm:bound}.
+\end{proof}
+
+\begin{proposition}[Basis factor; Step 2]\label{prop:basis}
+Let $f(I)=\|\mathbf{P}_{\boldsymbol{\Phi}_{I,P}}\Y_P\|_F^2$ be the label energy
+captured by the columns $I$. Greedy forward regression returns $I_g$ with
+$|I_g|=r$ and $f(I_g)\ge(1-e^{-\gamma})\max_{|I|=r}f(I)$, where $\gamma$ is the
+submodularity ratio of $f$. $\gamma$ is lower-bounded by the smallest eigenvalue
+of the normalised Gram matrix of $\boldsymbol{\Phi}_P$ over $2r$-column
+subsets \citep{das2011submodular}. The bound holds for each label column, and
+hence for their sum, since the ratio of sums is at least the minimum ratio.
+Consequently,
+$\|\mathbf{E}_P\|_F^2=\|\Y_P\|_F^2-f(I_g)\le\|\Y_P\|_F^2-(1-e^{-\gamma})\,\mathrm{OPT}_r$.
+\end{proposition}
+
+\begin{proposition}[Sampling factor; Step 3 \citep{drmac2016qdeim}]\label{prop:qdeim}
+For $\mathbf{U}_P$ with orthonormal columns, the Q-DEIM seeds satisfy
+$\nu(S_0)\le\sqrt{|P|-r+1}\,\sqrt{4^r+6r-1}\,/\,3$. With a strong
+rank-revealing QR \citep{gu1996rrqr}, the bound becomes polynomial,
+$\nu(S_0)\le\sqrt{1+\eta^2r(|P|-r)}$ for a constant $\eta\ge1$.
+\end{proposition}
+
+\begin{lemma}[Refinement never hurts the certificate]\label{lem:mono}
+If $S\supseteq S_0$, then $\nu(S)\le\nu(S_0)$.
+\end{lemma}
+\begin{proof}
+$\mathbf{U}_S^\top\mathbf{U}_S=\mathbf{U}_{S_0}^\top\mathbf{U}_{S_0}+\mathbf{U}_{S\setminus S_0}^\top\mathbf{U}_{S\setminus S_0}\succeq\mathbf{U}_{S_0}^\top\mathbf{U}_{S_0}$,
+so $\sigma_{\min}$ cannot decrease.
+\end{proof}
+
+\begin{theorem}[Guarantee for the LASS output]\label{thm:lass}
+The set $S$ returned by \cref{alg:lass} satisfies
+\[
+\|\Y_P-\hat\Y_P\|_F\;\le\;\big(1+\nu(S_0)\big)\sqrt{\|\Y_P\|_F^2-(1-e^{-\gamma})\,\mathrm{OPT}_r},
+\]
+with $\nu(S_0)$ bounded as in \cref{prop:qdeim}, and \cref{cor:acc} applies
+with the same factors.
+\end{theorem}
+\begin{proof}
+Combine \cref{thm:bound}, \cref{lem:mono} ($S\supseteq S_0$, since seeds are
+frozen) and \cref{prop:basis}.
+\end{proof}
+
+\begin{remark}[Scope and tightness]
+(i) The reference decoder needs the index set $I$: $r$ integers out of $m$, a
+negligible amount of side information. The GNN decoders in our experiments
+receive no side information, so for them the theorem motivates the selection
+rule but does not bound their error. (ii) The rows of an orthonormal
+$\mathbf{U}_P$ have average squared norm $r/|P|$, so $\nu(S)\ge\sqrt{|P|/|S|}$.
+We therefore report the normalised certificate $\tilde\nu=\nu\sqrt{|S|/|P|}\ge1$,
+where 1 is ideal. (iii) The bound is worst-case. The code logs it next to the
+realised error of the reference decoder.
+\end{remark}
+
+\begin{remark}[Spectral label profiles]
+Projecting the (centred) labels onto the eigenvectors of
+$\mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}$ shows where in the spectrum a
+labeling lives (\cref{fig:profile}). On homophilous graphs, the energy sits
+near eigenvalue $+1$. On the planted heterophilous CSBM, it sits near $-1$. On
+the real heterophilous benchmarks (Minesweeper, Roman-empire), almost no energy
+lies at either end of the spectrum. Graph eigenvectors alone therefore cannot
+capture these labelings, which motivates the feature-derived candidates in
+Step 1.
+\end{remark}
+
+\paragraph{Open problems.}
+(i) Hardness: we conjecture that \cref{prob:main} is NP-hard, as is exact
+D-optimal design \citep{welch1982}. (ii) Tighter, instance-dependent bounds on
+$\nu$ for graph eigenbases. (iii) A relationship between $r_\rho$ (the
+smallest $r$ capturing a fraction $\rho$ of the energy) and the label
+complexity $k_\varepsilon$ of GNN decoders.
+
+\section{Experimental protocol}\label{sec:protocol}
+
+\subsection{Datasets}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llrrrl}
+\toprule
+Regime & Dataset & Nodes & Edges & $C$ & Source \\
+\midrule
+\multirow{5}{*}{Homophilous}
+ & Cora & 2{,}708 & 5{,}278 & 7 & \citep{yang2016planetoid} \\
+ & CiteSeer & 3{,}327 & 4{,}552 & 6 & \citep{yang2016planetoid} \\
+ & PubMed & 19{,}717 & 44{,}324 & 3 & \citep{yang2016planetoid} \\
+ & Amazon-Photo & 7{,}650 & 119{,}081 & 8 & \citep{shchur2018pitfalls} \\
+ & Coauthor-CS & 18{,}333 & 81{,}894 & 15 & \citep{shchur2018pitfalls} \\
+\midrule
+\multirow{5}{*}{Heterophilous}
+ & Roman-empire & 22{,}662 & 32{,}927 & 18 & \citep{platonov2023critical} \\
+ & Amazon-ratings & 24{,}492 & 93{,}050 & 5 & \citep{platonov2023critical} \\
+ & Minesweeper & 10{,}000 & 39{,}402 & 2 & \citep{platonov2023critical} \\
+ & Tolokers & 11{,}758 & 519{,}000 & 2 & \citep{platonov2023critical} \\
+ & Questions & 48{,}921 & 153{,}540 & 2 & \citep{platonov2023critical} \\
+\midrule
+Optional (scale) & ogbn-arxiv / arxiv-year & 169{,}343 & 1.17M & 40 / 5 & \citep{hu2020ogb,lim2021linkx}\\
+Synthetic & CSBM ($h=0.8$ / $0.1$) & 3{,}000 & $\approx$6{,}000 & 5 & \citep{deshpande2018csbm}\\
+\bottomrule
+\end{tabular}
+\caption{Datasets. Statistics are as reported by the sources; \texttt{prepare\_data.py}
+recomputes them after symmetrisation, together with edge and adjusted homophily
+\citep{platonov2023critical}. Chameleon and Squirrel are excluded because of
+known duplicate-node leakage \citep{platonov2023critical}.}
+\end{table}
+
+\textbf{Feature regimes.} \emph{Original} uses the given features.
+\emph{Structural} (feature-scarce) discards them and uses 32 eigenvectors from
+each end of the spectrum, plus log-degree.
+
+\subsection{Decoders}
+All decoders use fixed hyperparameters and see no labels except those of the
+landmarks (no early stopping on extra labels): MLP (graph-agnostic); GCN
+\citep{kipf2017gcn} (homophily-biased); GPR-GNN \citep{chien2021gprgnn} (learnable
+signed polynomial filter, heterophily-capable); and label propagation
+\citep{zhou2004lgc} (structure only, homophily). Settings: hidden 64, dropout
+0.5, Adam with learning rate $0.01$ and weight decay $5\cdot10^{-4}$, 200 epochs,
+GPR $K=10$, $\alpha=0.1$.
+
+\subsection{Baselines}
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lllc}
+\toprule
+Group & Method & Idea & Uses labels \\
+\midrule
+Trivial & Random & uniform from the pool & -- \\
+Structural & Degree, PageRank \citep{page1999pagerank} & centrality top-$k$ & -- \\
+Coverage & $k$-Center \citep{sener2018coreset} & farthest-first in $\Z$ & -- \\
+Graph AL & FeatProp \citep{wu2019featprop} & $k$-means on propagated features & -- \\
+Design & Leverage \citep{drineas2012leverage} & top statistical leverage of $\Z$ & -- \\
+Design & V-opt \citep{ji2012vopt} & greedy $\tr(\G\M)$, same engine as ours & -- \\
+Label-aware & Stratified & equal random per class & \checkmark \\
+Label-aware & EL2N-easy \citep{paul2021diet,sorscher2022beyond} & data-pruning score, class-balanced & \checkmark \\
+Earlier variant & LAGS & greedy + swaps on $\Z$ only (\cref{sec:refine}) & \checkmark \\
+Ours & LASS & \cref{alg:lass} & \checkmark \\
+Ablations & LASS-noref / LASS-lowfreq & no label-aware Step 4 / fixed low-frequency basis & \checkmark \\
+Reference & Full pool & all pool labels (ceiling) & \checkmark \\
+\bottomrule
+\end{tabular}
+\caption{Baselines in v0.1. Planned additions with official code: AGE
+\citep{cai2017age}, GRAIN \citep{zhang2021grain}, RIM \citep{zhang2021rim},
+SGGC \citep{ding2024sggc}, LearnAL \citep{ma2026learnal}, $\Sigma$-optimality
+\citep{ma2013sigma}, and graph-signal sampling \citep{anis2016sampling,chen2015sampling}.}
+\end{table}
+
+The label-aware baselines are essential: they test whether the gains of
+\textsc{LASS} come from \emph{how} it uses labels rather than merely from
+having them.
+
+\subsection{Budgets, metrics and statistics}
+\begin{itemize}
+  \item \textbf{Budgets:} $k=m\cdot C$ for $m\in\{1,2,5,10,20\}$. 10 seeds; each
+  seed re-draws the 30\% stratified test split and the decoder initialisation.
+  \item \textbf{Primary metric:} accuracy, or ROC-AUC for Minesweeper, Tolokers and
+  Questions. Macro-F1 is also reported.
+  \item \textbf{Summaries:} area under the budget curve (AUBC, the mean over
+  budgets); \emph{normalised gain}
+  $(Q-Q_{\text{rand}})/(Q_{\text{full}}-Q_{\text{rand}})$; average rank across
+  datasets.
+  \item \textbf{Significance:} paired Wilcoxon tests over seeds (ours vs.\ each
+  baseline), and a Friedman test across datasets \citep{demsar2006}.
+  \item \textbf{Key figure:} the gain of \textsc{LASS} over the best baseline,
+  plotted against adjusted homophily.
+\end{itemize}
+
+\subsection{Validating near-optimality}\label{sec:validation}
+\begin{enumerate}
+  \item \textbf{Certificate vs.\ realised error:} for every LASS run, the code
+  logs $r$, the captured energy, $\nu(S_0)$, $\nu(S)$, the bound of
+  \cref{thm:bound} and the realised error of the reference decoder.
+  \item \textbf{Exact optimum on small graphs} for the refinement surrogate,
+  by exhaustive search (\texttt{optimality\_check.py}).
+  \item \textbf{Surrogate fidelity:} rank correlation between the certificate
+  and $Q_f(S)$ for GNN decoders.
+  \item \textbf{Transfer:} sets selected once and evaluated under all decoders.
+  \item \textbf{Ablations:} no label-aware refinement (LASS-noref); fixed
+  low-frequency basis without features (LASS-lowfreq); unfrozen seeds; the
+  oversampling factor $\beta$; and the energy threshold $\rho$.
+\end{enumerate}
+
+\subsection{Implementation and reproducibility}
+The benchmark (\texttt{lmbench}) proceeds in three steps:
+\texttt{prepare\_data.py} downloads and caches datasets and features,
+\texttt{run\_benchmark.py} runs all jobs, and \texttt{summarize.py} produces
+tables, tests and figures. Every finished run is appended to
+\texttt{results.jsonl} and flushed to disk immediately. Landmark sets are cached
+atomically, and SIGINT/SIGTERM stop the run cleanly, so re-running the same
+command resumes from the last completed job. Each job is identified by
+(dataset, feature regime, seed, selector, budget, decoder), and all randomness
+is derived from this key.
+
+\section{Preliminary quick tests}\label{sec:prelim}
+\emph{These are not the paper's results.} They come from short CPU runs (1--2
+seeds, 100 decoder epochs) used to check that the pipeline works and to choose
+the LASS defaults. Differences of a few points are within seed noise.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{spectral_profile.png}
+\caption{Spectral label profiles: the fraction of centred label energy on each
+of the 64 eigenvectors from each end of the spectrum of
+$\mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2}$. Energy fractions captured at
+the low / high end: Cora 0.57 / 0.01; CiteSeer 0.31 / 0.01; Minesweeper
+0.008 / 0.006; Roman-empire 0.004 / 0.003; CSBM-homo 0.66 / 0.00; CSBM-hetero
+0.06 / 0.25.}\label{fig:profile}
+\end{figure}
+
+\paragraph{Variant selection (Cora + Minesweeper, 2 seeds, $k\in\{C,5C\}$, MLP and GPR-GNN).}
+Averaged over the 8 settings, the primary metric was: Random 45.9, V-opt 52.1,
+LAGS 54.5, LASS with unfrozen seeds 52.6 ($\beta{=}2$) / 52.4 ($\beta{=}4$),
+LASS-lowfreq 50.4, and \textbf{LASS (frozen seeds, $\beta{=}2$, refinement on
+$\Z$) 56.3}. The best variant is also the one the theory covers. On Cora with
+GPR-GNN it reached 59.7 ($k{=}C$) and 79.3 ($k{=}5C$). On planted CSBMs, by
+contrast, LAGS was ahead of LASS (63.5 vs.\ 57.8). There the graph spectrum is
+uninformative beyond the planted block structure, and frozen Q-DEIM seeds,
+which favour high-leverage rows, cost accuracy.
+
+\paragraph{All selectors on Cora (seed 0).}
+\Cref{tab:prelim-mlp,tab:prelim-gprgnn} were cut short after one seed.
+\Cref{tab:diag} shows the certificate in use: the basis mixes eigenvectors and
+filtered features, conditioning stays close to ideal
+($\tilde\nu\approx1$--$3$), and the bound holds but is loose by roughly an order
+of magnitude, as expected from a worst-case bound.
+
+\input{prelim_results}
+
+\paragraph{Observations.}
+(i) Graph eigenvectors alone cannot represent the real heterophilous
+labelings (\cref{fig:profile}). This is why LASS also draws on filtered
+features, and why LASS-lowfreq is the weakest LASS variant. (ii) On Cora with
+one seed, LASS is close to the best method at $k{=}5C$ with MLP (55.0 vs.\
+55.9 for EL2N-easy), but is beaten by centrality, V-opt and FeatProp in other
+cells. A single seed is far too noisy to rank methods. (iii) The
+label-aware refinement matters: LASS-noref is clearly worse than LASS
+everywhere. The next step is the full 10-seed run on all datasets.
+
+\section{Limitations and next steps}
+The guarantees cover the reference spectral decoder, not GNNs. Frozen
+Q-DEIM seeds can be outliers on graphs with weak spectral structure. Q-DEIM's
+worst-case bound is exponential in $r$; a strong rank-revealing QR fixes this
+at some extra cost. Next steps:
+\begin{itemize}
+  \item run the full benchmark (10 seeds, all datasets and both feature regimes);
+  \item add the official-code baselines (AGE, GRAIN, RIM, SGGC, LearnAL);
+  \item measure how well the certificate predicts GNN accuracy;
+  \item try mid-spectrum eigenvectors (shift-invert Lanczos) for heterophilous graphs;
+  \item extend to the monitoring setting.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

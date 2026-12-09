@@ -1,0 +1,11 @@
+# Quick test of LASS on small datasets (2 homophilous + 1 heterophilous), 2 seeds.
+data_root: data
+results_dir: results_small
+datasets: [cora, citeseer, minesweeper]
+feature_modes: [original]
+seeds: [0, 1]
+budget_multipliers: [1, 5]
+selectors: [random, degree, pagerank, kcenter, featprop, leverage, vopt,
+            stratified, el2n_easy, lags, lass, lass_noref, lass_lowfreq]
+decoders: [mlp, gprgnn]
+decoder_params: {epochs: 100}

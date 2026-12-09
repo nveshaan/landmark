@@ -1,0 +1,11 @@
+# Offline test on planted contextual SBMs (no download needed).
+data_root: data
+results_dir: results_synthetic
+datasets: [csbm-homo, csbm-hetero]
+feature_modes: [original, structural]
+seeds: [0, 1, 2]
+budget_multipliers: [1, 2, 5]
+selectors: [random, stratified, degree, pagerank, kcenter, featprop,
+            leverage, vopt, el2n_easy, lags]
+decoders: [mlp, gcn, gprgnn]
+decoder_params: {epochs: 100}
