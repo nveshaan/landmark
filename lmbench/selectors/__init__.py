@@ -14,6 +14,7 @@ from .coreset import featprop, kcenter
 from .design import lags, lags_noswap, leverage, vopt
 from .labelaware import el2n_easy, el2n_hard
 from .spectral import lass, lass_lowfreq, lass_noref
+from .clags import clags
 
 SELECTORS = {
     # structure / feature heuristics (label-agnostic)
@@ -36,6 +37,7 @@ SELECTORS = {
     "lass": lass,
     "lass_noref": lass_noref,
     "lass_lowfreq": lass_lowfreq,
+    "clags": clags,
 }
 
 LABEL_AWARE = {"stratified", "el2n_easy", "el2n_hard", "lags", "lags_noswap",

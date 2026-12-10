@@ -1,0 +1,15 @@
+# Runs ONLY C-LAGS on the same grid as the full benchmark (default.yaml).
+# Same results_dir -> all existing runs are skipped; C-LAGS rows are appended.
+data_root: data
+results_dir: results
+datasets: [cora, citeseer, pubmed, amazon-photo, coauthor-cs,
+           roman-empire, amazon-ratings, minesweeper, tolokers, questions]
+feature_modes: [original, structural]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+test_fraction: 0.3
+budget_multipliers: [1, 2, 5, 10, 20]
+include_full_pool_ceiling: true
+selectors: [clags]
+decoders: [mlp, gcn, gprgnn]
+selector_params:
+  clags: {lam: 1.0, balance: true, min_per_class: 1, swap_rounds: 2, certify: true}
