@@ -1,0 +1,249 @@
+\begin{thebibliography}{34}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Assran et~al.(2023)Assran, Duval, Misra, Bojanowski, Vincent, Rabbat,
+  LeCun, and Ballas]{assran2023ijepa}
+Mahmoud Assran, Quentin Duval, Ishan Misra, Piotr Bojanowski, Pascal Vincent,
+  Michael Rabbat, Yann LeCun, and Nicolas Ballas.
+\newblock Self-supervised learning from images with a joint-embedding
+  predictive architecture.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2023.
+
+\bibitem[Bardes et~al.(2022)Bardes, Ponce, and LeCun]{bardes2022vicreg}
+Adrien Bardes, Jean Ponce, and Yann LeCun.
+\newblock {VICReg}: Variance-invariance-covariance regularization for
+  self-supervised learning.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Bilmes and Bai(2017)]{bilmes2017dsf}
+Jeffrey Bilmes and Wenruo Bai.
+\newblock Deep submodular functions.
+\newblock \emph{arXiv preprint}, 2017.
+
+\bibitem[Borsos et~al.(2020)Borsos, Mutn{\'y}, and Krause]{borsos2020coresets}
+Zal{\'a}n Borsos, Mojm{\'i}r Mutn{\'y}, and Andreas Krause.
+\newblock Coresets via bilevel optimization for continual learning and
+  streaming.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2020.
+
+\bibitem[Chen et~al.(2024)Chen, Lei, and Wei]{chen2024polygcl}
+Jingyu Chen, Runlin Lei, and Zhewei Wei.
+\newblock {PolyGCL}: Graph contrastive learning via learnable spectral
+  polynomial filters.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+
+\bibitem[Chien et~al.(2021)Chien, Peng, Li, and Milenkovic]{chien2021gprgnn}
+Eli Chien, Jianhao Peng, Pan Li, and Olgica Milenkovic.
+\newblock Adaptive universal generalized pagerank graph neural network.
+\newblock In \emph{ICLR}, 2021.
+
+\bibitem[Cho and Saul(2009)]{cho2009kernel}
+Youngmin Cho and Lawrence~K. Saul.
+\newblock Kernel methods for deep learning.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2009.
+
+\bibitem[Du et~al.(2019)Du, Hou, P{\'o}czos, Salakhutdinov, Wang, and
+  Xu]{du2019gntk}
+Simon~S. Du, Kangcheng Hou, Barnab{\'a}s P{\'o}czos, Ruslan Salakhutdinov,
+  Ruosong Wang, and Keyulu Xu.
+\newblock Graph neural tangent kernel: Fusing graph neural networks with graph
+  kernels.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2019.
+
+\bibitem[Eremeev et~al.(2026)Eremeev, Platonov, Bazhenov, Babenko, and
+  Prokhorenkova]{eremeev2026graphpfn}
+Dmitry Eremeev, Oleg Platonov, Gleb Bazhenov, Artem Babenko, and Liudmila
+  Prokhorenkova.
+\newblock {GraphPFN}: A prior-data fitted graph foundation model.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, volume
+  306 of \emph{PMLR}, 2026.
+
+\bibitem[Grill et~al.(2020)Grill, Strub, Altch{\'e}, Tallec, Richemond,
+  et~al.]{grill2020byol}
+Jean-Bastien Grill, Florian Strub, Florent Altch{\'e}, Corentin Tallec,
+  Pierre~H. Richemond, et~al.
+\newblock Bootstrap your own latent: A new approach to self-supervised
+  learning.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2020.
+
+\bibitem[He et~al.(2021)He, Wei, Huang, and Xu]{he2021bernnet}
+Mingguo He, Zhewei Wei, Zengfeng Huang, and Hongteng Xu.
+\newblock {BernNet}: Learning arbitrary graph spectral filters via {Bernstein}
+  approximation.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2021.
+
+\bibitem[He et~al.(2022)He, Wei, and Wen]{he2022chebnetii}
+Mingguo He, Zhewei Wei, and Ji-Rong Wen.
+\newblock Convolutional neural networks on graphs with {Chebyshev}
+  approximation, revisited.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2022.
+
+\bibitem[Hollmann et~al.(2023)Hollmann, M{\"u}ller, Eggensperger, and
+  Hutter]{hollmann2023tabpfn}
+Noah Hollmann, Samuel M{\"u}ller, Katharina Eggensperger, and Frank Hutter.
+\newblock {TabPFN}: A transformer that solves small tabular classification
+  problems in a second.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+
+\bibitem[Hou et~al.(2022)Hou, Liu, Cen, Dong, Yang, Wang, and
+  Tang]{hou2022graphmae}
+Zhenyu Hou, Xiao Liu, Yukuo Cen, Yuxiao Dong, Hongxia Yang, Chunjie Wang, and
+  Jie Tang.
+\newblock {GraphMAE}: Self-supervised masked graph autoencoders.
+\newblock In \emph{ACM SIGKDD Conference on Knowledge Discovery and Data Mining
+  (KDD)}, 2022.
+
+\bibitem[Hu et~al.(2020)Hu, Xiong, Qu, Yuan, C{\^o}t{\'e}, Liu, and
+  Tang]{hu2020gpa}
+Shengding Hu, Zheng Xiong, Meng Qu, Xingdi Yuan, Marc-Alexandre C{\^o}t{\'e},
+  Zhiyuan Liu, and Jian Tang.
+\newblock Graph policy network for transferable active learning on graphs.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2020.
+
+\bibitem[Ilyas et~al.(2022)Ilyas, Park, Engstrom, Leclerc, and
+  Madry]{ilyas2022datamodels}
+Andrew Ilyas, Sung~Min Park, Logan Engstrom, Guillaume Leclerc, and Aleksander
+  Madry.
+\newblock Datamodels: Predicting predictions from training data.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2022.
+
+\bibitem[Jacot et~al.(2018)Jacot, Gabriel, and Hongler]{jacot2018ntk}
+Arthur Jacot, Franck Gabriel, and Cl{\'e}ment Hongler.
+\newblock Neural tangent kernel: Convergence and generalization in neural
+  networks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2018.
+
+\bibitem[Jin et~al.(2022)Jin, Zhao, Zhang, Liu, Tang, and Shah]{jin2022gcond}
+Wei Jin, Lingxiao Zhao, Shichang Zhang, Yozen Liu, Jiliang Tang, and Neil Shah.
+\newblock Graph condensation for graph neural networks.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Khosla et~al.(2020)Khosla, Teterwak, Wang, Sarna, Tian, Isola,
+  Maschinot, Liu, and Krishnan]{khosla2020supcon}
+Prannay Khosla, Piotr Teterwak, Chen Wang, Aaron Sarna, Yonglong Tian, Phillip
+  Isola, Aaron Maschinot, Ce~Liu, and Dilip Krishnan.
+\newblock Supervised contrastive learning.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2020.
+
+\bibitem[Liu et~al.(2023)Liu, Zheng, Zhang, Lee, and Pan]{liu2023greet}
+Yixin Liu, Yizhen Zheng, Daokun Zhang, Vincent C.~S. Lee, and Shirui Pan.
+\newblock Beyond smoothing: Unsupervised graph representation learning with
+  edge heterophily discriminating.
+\newblock In \emph{AAAI Conference on Artificial Intelligence}, 2023.
+
+\bibitem[Lorraine et~al.(2020)Lorraine, Vicol, and
+  Duvenaud]{lorraine2020implicit}
+Jonathan Lorraine, Paul Vicol, and David Duvenaud.
+\newblock Optimizing millions of hyperparameters by implicit differentiation.
+\newblock In \emph{International Conference on Artificial Intelligence and
+  Statistics (AISTATS)}, 2020.
+
+\bibitem[Nemhauser et~al.(1978)Nemhauser, Wolsey, and
+  Fisher]{nemhauser1978analysis}
+George~L. Nemhauser, Laurence~A. Wolsey, and Marshall~L. Fisher.
+\newblock An analysis of approximations for maximizing submodular set
+  functions---{I}.
+\newblock \emph{Mathematical Programming}, 14:\penalty0 265--294, 1978.
+
+\bibitem[Radford et~al.(2021)Radford, Kim, Hallacy, Ramesh, Goh,
+  et~al.]{radford2021clip}
+Alec Radford, Jong~Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, et~al.
+\newblock Learning transferable visual models from natural language
+  supervision.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem[Rahimi and Recht(2007)]{rahimi2007random}
+Ali Rahimi and Benjamin Recht.
+\newblock Random features for large-scale kernel machines.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2007.
+
+\bibitem[Skenderi et~al.(2025)Skenderi, Li, Tang, and
+  Cristani]{skenderi2025graphjepa}
+Geri Skenderi, Hang Li, Jiliang Tang, and Marco Cristani.
+\newblock Graph-level representation learning with joint-embedding predictive
+  architectures.
+\newblock \emph{Transactions on Machine Learning Research}, 2025.
+
+\bibitem[Sorscher et~al.(2022)Sorscher, Geirhos, Shekhar, Ganguli, and
+  Morcos]{sorscher2022beyond}
+Ben Sorscher, Robert Geirhos, Shashank Shekhar, Surya Ganguli, and Ari~S.
+  Morcos.
+\newblock Beyond neural scaling laws: Beating power law scaling via data
+  pruning.
+\newblock In \emph{NeurIPS}, 2022.
+
+\bibitem[Thakoor et~al.(2022)Thakoor, Tallec, Azar, Azabou, Dyer, Munos,
+  Veli{\v{c}}kovi{\'c}, and Valko]{thakoor2022bgrl}
+Shantanu Thakoor, Corentin Tallec, Mohammad~Gheshlaghi Azar, Mehdi Azabou,
+  Eva~L. Dyer, R{\'e}mi Munos, Petar Veli{\v{c}}kovi{\'c}, and Michal Valko.
+\newblock Large-scale representation learning on graphs via bootstrapping.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Wang et~al.(2023)Wang, Zhang, Zhu, Huang, Kawaguchi, and
+  Xiao]{wang2023spgcl}
+Haonan Wang, Jieyu Zhang, Qi~Zhu, Wei Huang, Kenji Kawaguchi, and Xiaokui Xiao.
+\newblock Single-pass contrastive learning can work for both homophilic and
+  heterophilic graph.
+\newblock \emph{Transactions on Machine Learning Research}, 2023.
+
+\bibitem[Williams and Seeger(2001)]{williams2001nystrom}
+Christopher K.~I. Williams and Matthias Seeger.
+\newblock Using the {Nystr\"om} method to speed up kernel machines.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2001.
+
+\bibitem[Wu et~al.(2019)Wu, Xu, Singh, Yang, and Dubrawski]{wu2019featprop}
+Yuexin Wu, Yichong Xu, Aarti Singh, Yiming Yang, and Artur Dubrawski.
+\newblock Active learning for graph neural networks via node feature
+  propagation.
+\newblock \emph{arXiv:1910.07567}, 2019.
+
+\bibitem[Xie and Ermon(2019)]{xie2019subset}
+Sang~Michael Xie and Stefano Ermon.
+\newblock Reparameterizable subset sampling via continuous relaxations.
+\newblock In \emph{International Joint Conference on Artificial Intelligence
+  (IJCAI)}, 2019.
+
+\bibitem[Zbontar et~al.(2021)Zbontar, Jing, Misra, LeCun, and
+  Deny]{zbontar2021barlow}
+Jure Zbontar, Li~Jing, Ishan Misra, Yann LeCun, and St{\'e}phane Deny.
+\newblock Barlow twins: Self-supervised learning via redundancy reduction.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem[Zhang et~al.(2021)Zhang, Wu, Yan, Wipf, and Yu]{zhang2021ccassg}
+Hengrui Zhang, Qitian Wu, Junchi Yan, David Wipf, and Philip~S. Yu.
+\newblock From canonical correlation analysis to self-supervised graph neural
+  networks.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2021.
+
+\bibitem[Zhao et~al.(2024)Zhao, Zhu, Galkin, Mostafa, Bronstein, and
+  Tang]{zhao2024graphany}
+Jianan Zhao, Zhaocheng Zhu, Mikhail Galkin, Hesham Mostafa, Michael Bronstein,
+  and Jian Tang.
+\newblock Fully-inductive node classification on arbitrary graphs.
+\newblock \emph{arXiv preprint arXiv:2405.20445}, 2024.
+\newblock First released as ``GraphAny: A Foundation Model for Node
+  Classification on Any Graph''.
+
+\end{thebibliography}

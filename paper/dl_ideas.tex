@@ -1,0 +1,444 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{booktabs,array,tabularx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Y}{\mathbf{Y}}
+\newcommand{\Z}{\mathbf{Z}}
+\newcommand{\W}{\mathbf{W}}
+\newcommand{\U}{\mathbf{U}}
+\newcommand{\X}{\mathbf{X}}
+\newcommand{\I}{\mathbf{I}}
+\newcommand{\Emb}{\mathbf{E}}
+\newcommand{\Ah}{\hat{\mathbf{A}}}
+\newcommand{\Fg}{\mathbf{F}_{\gamma}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\sg}{\operatorname{sg}}
+
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{Deep Learning for Label-Aware Landmark Selection\\[4pt]
+\large Research directions for LASS (companion note to working draft v0.1)}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note collects ways to use deep learning in the landmark-selection project,
+first with standard tools (decoder-aware surrogates, search with the real
+decoder in the loop, bilevel and learned selectors), then with modern ones
+(self-supervised and joint-embedding representations, predictive pretext tasks
+and in-context foundation-model decoders). Each idea is tied to the step of
+LASS it changes, the bottleneck it targets, its cost and its main risk.
+Notation and numbering of results follow the working draft.
+\end{abstract}
+
+\section{Where deep learning can help}\label{sec:bottlenecks}
+
+The draft points to two bottlenecks.
+
+\paragraph{B1: the selection objective does not model the decoders.}
+LASS chooses landmarks with a linear ridge surrogate on the multi-hop
+representation $\Z$ (Step~4, Proposition~1), but it is scored by GNN decoders
+that the surrogate never models. The runner chooses each landmark set once per
+(dataset, feature regime, seed, selector, budget) and reuses it for every
+decoder (\code{lmbench/runner.py}). The MLP decoder never sees the graph, yet its
+landmarks are chosen in a representation built from propagated features. The
+ablation in the draft shows that LASS-noref is clearly worse than LASS
+everywhere, so the surrogate does most of the work. How well it matches each
+decoder (``surrogate fidelity'', Section~5.5 of the draft) is therefore the key
+question.
+
+\paragraph{B2: the representation is weak on heterophilous graphs.}
+The spectral label profiles (Remark~2 of the draft) put almost no label energy at
+either end of the spectrum on the real heterophilous graphs: 0.004 / 0.003 on
+Roman-empire and 0.008 / 0.006 on Minesweeper (low / high end), against 0.57 /
+0.01 on Cora. Steps~1--2 can only choose among the candidates they are given.
+
+\Cref{sec:part1} targets B1. \Cref{sec:part2} targets B2 and part of B1.
+\Cref{sec:order} proposes an order of work.
+
+\paragraph{Ground rule: where labels may enter.}
+Every idea below respects the constraints in \cref{tab:rules}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.2cm}X}
+\toprule
+Component & Pool labels $y_P$ allowed? & Reason \\
+\midrule
+Selector (objective, search, its private representation) & Yes & Problem~1: the selector knows $y_P$. \\
+Decoder (inputs and any pretraining) & No, only $y_S$ & The decoder receives only $(G,\X,S,y_S)$. Label-free pretraining is allowed. \\
+Basis $\U$ behind the certificate & No, up to negligible side information & Theorem~1's reference decoder must not encode labels (Remark~1(i)). \\
+Anything that touches test labels & Never & Selectors are compared on a fixed held-out test set. \\
+Self-supervised pretraining & Uses no labels; may use the whole graph & Like the eigenvectors, which are already computed on the whole graph. \\
+\bottomrule
+\end{tabularx}
+\caption{Where labels may enter.}\label{tab:rules}
+\end{table}
+
+%=====================================================================
+\section{Part I: deep learning for decoder-aware selection}\label{sec:part1}
+
+\subsection{I.1\quad A surrogate for each decoder from its neural tangent kernel}\label{sec:ntk}
+
+\paragraph{Idea.}
+In the infinite-width limit, a network trained by gradient descent with squared
+loss behaves like kernel regression with its neural tangent kernel (NTK)
+$\Theta_f$ \citep{jacot2018ntk}:
+\begin{equation}
+\hat{\Y}_P \approx \Theta_{PS}\,(\Theta_{SS}+\lambda\I)^{-1}\,\Y_S .
+\end{equation}
+Let $\Z_f$ be a rank-$r$ factor with $\Z_f\Z_f^\top\approx\Theta_f$, obtained by
+random features \citep{rahimi2007random} or by the Nystr\"om method on a subsample
+of pool nodes \citep{williams2001nystrom}. By the push-through identity, ridge
+regression on $\Z_f$ gives exactly the kernel predictor above. The surrogate of
+Section~3.1 with $\Z$ replaced by $\Z_f$ is therefore a kernel surrogate for
+decoder $f$, and Proposition~1 and the greedy-and-swap engine apply unchanged.
+
+\paragraph{The three decoders have simple kernels.}
+Their graph operations are linear and sit outside (GPR-GNN) or around (GCN) a
+two-layer MLP $g$. Ignoring biases and dropout:
+\begin{itemize}
+  \item \textbf{MLP}: $\Theta_{\mathrm{MLP}}(\X_{\mathrm{dec}})$, the NTK of a
+  two-layer ReLU network, a combination of the degree-0 and degree-1 arc-cosine
+  kernels \citep{cho2009kernel} on the decoder features. No graph enters.
+  \item \textbf{GCN}: $f=\Ah\,g(\Ah\X)$, so
+  $\Theta_{\mathrm{GCN}}=\Ah\,\Theta_{\mathrm{MLP}}(\Ah\X)\,\Ah$ and
+  $\Z_{\mathrm{GCN}}=\Ah\,\Z_{\mathrm{MLP}}(\Ah\X)$ (compare the graph NTK of
+  \citet{du2019gntk}).
+  \item \textbf{GPR-GNN}: $f=\Fg\,g(\X)$ with $\Fg=\sum_{k=0}^{K}\gamma_k\Ah^k$.
+  With $\gamma$ frozen at its initial (personalised PageRank) values,
+  $\Theta_{\mathrm{GPR}}=\Fg\,\Theta_{\mathrm{MLP}}(\X)\,\Fg^\top$ and
+  $\Z_{\mathrm{GPR}}=\Fg\,\Z_{\mathrm{MLP}}(\X)$. GPR-GNN also learns $\gamma$,
+  so this kernel is an approximation.
+\end{itemize}
+
+\paragraph{Why it helps.}
+It makes the objective decoder-specific, as Problem~1 already is ($S^\star_f$
+depends on $f$). It also gives a direct test of surrogate fidelity: the rank
+correlation, across candidate sets, between the kernel surrogate's loss and
+$Q_f(S)$ for each decoder.
+
+\paragraph{Implementation and risk.}
+Add a per-decoder $\Z_f$ in \code{lmbench/context.py}; the engine in
+\code{lmbench/selectors/design.py} already takes $\Z$ as input. The selection
+cache key in \code{lmbench/runner.py} must then include the decoder. Effort: low.
+Risk: finite width, dropout, Adam and 200 epochs of cross-entropy make the NTK
+only an approximation. The fidelity measurement says whether it is good enough.
+
+\subsection{I.2\quad Searching for the optimal set with the real decoder in the loop}\label{sec:search}
+
+\paragraph{Motivation.}
+The draft's first use of the problem is an optimality yardstick: the best
+$k$-set for a decoder bounds every active-learning method with that decoder and
+budget. The only optimality check so far is exhaustive search on the ridge
+surrogate (\code{optimality\_check.py}), which says nothing about the GNN
+decoders. Without a strong estimate of $\max_S Q_f(S)$, optimality gaps are
+assumed rather than measured.
+
+\paragraph{Idea.}
+Run local search scored by the real decoder. On the pool, use
+\begin{equation}
+\hat Q_f(S)=\frac{1}{R}\sum_{\rho=1}^{R}\mathcal{M}\big(\hat y^f_{P\setminus S}(S;\xi_\rho),\,y_{P\setminus S}\big),
+\end{equation}
+averaged over $R$ decoder seeds. Start from the LASS output (and from other
+selectors), propose 1-swaps ranked by the closed-form swap scores of
+Proposition~1 to keep the candidate list short, and accept improvements, or use
+simulated annealing.
+
+\paragraph{Why it is affordable.}
+With $k\le 20C$, each decoder trains on few nodes. $B$ decoders (different sets
+or seeds) can be trained at once as one wide model: stack $B$ MLPs with batched
+weights (for example \code{torch.func.vmap} over stacked parameters). For GCN
+and GPR-GNN, the propagation becomes one sparse product of $\Ah$ with an
+$n\times B d$ matrix, where $d$ is the hidden width or $C$.
+
+\paragraph{Outputs.}
+\begin{enumerate}[label=(\alph*)]
+  \item A set $S_{\mathrm{search}}$ whose test quality, measured with fresh
+  decoder seeds, is a lower bound on $\max_S Q_f(S)$. For any method $M$,
+  $Q_f(S_{\mathrm{search}})-Q_f(S_M)$ is then a lower bound on $M$'s true
+  optimality gap, since
+  $Q_f(S^\star_f)-Q_f(S_M)\ge Q_f(S_{\mathrm{search}})-Q_f(S_M)$.
+  \item Evaluated pairs $(S,\hat Q_f(S))$, the training data for
+  \cref{sec:setfn,sec:policy}.
+\end{enumerate}
+
+\paragraph{Risks.}
+Selecting on noisy pool scores invites a winner's curse, so re-evaluate the
+final set with fresh seeds and report test quality only. Cost grows with graph
+size; start with Cora, CiteSeer, Minesweeper and the CSBMs. Effort: medium.
+
+\subsection{I.3\quad Bilevel, differentiable selection}\label{sec:bilevel}
+
+Relax $S$ to weights $w\in[0,1]^{|P|}$ with $\sum_v w_v=k$ and solve
+\begin{equation}
+\min_{w}\ \mathcal{L}_P\big(\theta^\star(w)\big)
+\quad\text{s.t.}\quad
+\theta^\star(w)\in\arg\min_\theta \sum_{v\in P} w_v\,\ell\big(f_\theta(G,\X)_v,\,y_v\big)+\Omega(\theta),
+\end{equation}
+where $\mathcal{L}_P$ is the decoder's cross-entropy on the pool. The weights
+can be parametrised by a continuous relaxation of $k$-subset sampling
+\citep{xie2019subset}. The hypergradient comes from truncated unrolling of
+decoder training or from implicit differentiation \citep{lorraine2020implicit}.
+With a kernel inner problem (\cref{sec:ntk}) the inner solution is closed form,
+as in bilevel coresets \citep{borsos2020coresets}. Round to the top $k$ weights
+and polish with the swaps of \cref{sec:search}.
+
+Graph condensation \citep{jin2022gcond} formulates the same bilevel problem but
+learns synthetic nodes and features; here the nodes must be real. The main use is
+a second, independent estimate of $\max_S Q_f(S)$ on small graphs. Effort:
+medium to high (unrolling is memory-hungry).
+
+\subsection{I.4\quad A learned model of set quality}\label{sec:setfn}
+
+Fit a model $\tilde Q_f(S)\approx\hat Q_f(S)$ on the pairs from \cref{sec:search},
+then maximise $\tilde Q_f$ greedily. Additive datamodels
+\citep{ilyas2022datamodels}, $\tilde Q(S)=\theta_0+\sum_{v\in S}\theta_v$, will
+probably fail at $k=C$: the value of a landmark depends on which others are
+present, and two landmarks in the same region are redundant.
+
+A deep submodular function \citep{bilmes2017dsf} handles this redundancy:
+\begin{equation}
+\tilde Q(S)=\phi_L\Big(\mathbf{V}_L\,\phi_{L-1}\big(\cdots\phi_1\big(\mathbf{V}_1\textstyle\sum_{v\in S}\mathbf{m}(v)\big)\cdots\big)\Big),
+\end{equation}
+with elementwise concave non-decreasing $\phi_\ell$, non-negative weight
+matrices $\mathbf{V}_\ell$ and a non-negative learned embedding $\mathbf{m}(v)$ of
+node $v$ and its label. $\tilde Q$ is monotone submodular by construction, so
+greedy maximisation keeps the $(1-1/e)$ guarantee \citep{nemhauser1978analysis}
+on $\tilde Q$, which matches the style of Proposition~2. Fidelity to $Q_f$ is
+measured on held-out sets. Effort: medium.
+
+\subsection{I.5\quad A selector policy trained across graphs}\label{sec:policy}
+
+Train a GNN policy $\pi_\theta(G,\X,y_P)$ that outputs landmark scores, with the
+one-hot labels of pool nodes as input features and test nodes marked as
+unlabelled (as \code{ctx.y\_visible} already does). Train it by imitating the sets
+found in \cref{sec:search}, or by policy gradient with reward $\hat Q_f(S)$. The
+training distribution mixes planted CSBMs across homophily levels with real
+graphs, holding out one dataset at a time.
+
+GPA \citep{hu2020gpa} learns a transferable policy for active learning without
+labels as input; label input is the new part here. The payoff is amortised
+selection for the monitoring use case (repeated snapshots of the same graph) and
+a learned picture of which nodes matter under heterophily. Effort: high;
+transfer across graphs is uncertain.
+
+\subsection{I.6\quad Learned band-pass candidates for Step 1}\label{sec:bandpass}
+
+Fit a polynomial filter $h_\gamma(\Ah)=\sum_{k=0}^{K}\gamma_k\Ah^k$ on pool labels,
+for example by training GPR-GNN \citep{chien2021gprgnn} on the pool and reading
+off $\gamma$, or with a Bernstein \citep{he2021bernnet} or Chebyshev
+\citep{he2022chebnetii} basis. Add the columns $h_\gamma(\Ah)\X_w$ to the
+candidate matrix $\boldsymbol\Phi$.
+
+A band-pass filter reaches the middle of the spectrum, where the spectral profiles
+show the heterophilous labels live. This is cheaper than the shift-invert Lanczos
+listed in the draft's next steps. The side information is $K+1$ coefficients, as
+negligible as the index set $I$, so the certificate keeps its meaning. Effort:
+low.
+
+%=====================================================================
+\section{Part II: modern deep learning}\label{sec:part2}
+
+Self-supervised learning (SSL) needs no labels. It can therefore enter wherever
+the eigenvectors enter now, be trained on the whole graph, and leave Theorem~1
+intact.
+
+\subsection{II.1\quad SSL embeddings as candidate columns and as $\Z$}\label{sec:ssl}
+
+\paragraph{Candidate methods.}
+\begin{itemize}
+  \item Heterophily-aware: PolyGCL \citep{chen2024polygcl}, which contrasts
+  learnable low- and high-pass polynomial-filter views and is closest in spirit
+  to the ``both ends of the spectrum'' design of LASS; GREET \citep{liu2023greet};
+  SP-GCL \citep{wang2023spgcl}.
+  \item Joint-embedding methods without negatives: BGRL \citep{thakoor2022bgrl},
+  in the style of BYOL \citep{grill2020byol}, and CCA-SSG \citep{zhang2021ccassg},
+  a decorrelation objective in the style of Barlow Twins and VICReg
+  \citep{zbontar2021barlow,bardes2022vicreg}.
+  \item Masked autoencoding: GraphMAE \citep{hou2022graphmae}, mainly for the
+  homophilous graphs.
+\end{itemize}
+
+\paragraph{Two uses.}
+Add the top principal directions of an SSL embedding $\Emb$ to
+$\boldsymbol\Phi$ (Step~1), and replace $\Z$ by $[\Emb,\mathbf{1}]$ in the
+refinement (Step~4).
+
+\paragraph{Cheap check first: representation label profiles.}
+For a representation $R$ with top-$r$ principal subspace $R_r$ and centred pool
+labels $\tilde{\Y}_P$, measure the captured label energy
+\begin{equation}
+e_R(r)=\frac{\big\|\mathbf{P}_{R_{r},P}\,\tilde{\Y}_P\big\|_F^2}{\|\tilde{\Y}_P\|_F^2},
+\end{equation}
+where $\mathbf{P}_{R_r,P}$ projects onto the span of $R_r$ restricted to the pool
+rows. Compare at $r=64$ against the spectrum ends (Cora 0.57 / 0.01, CiteSeer
+0.31 / 0.01, Minesweeper 0.008 / 0.006, Roman-empire 0.004 / 0.003) and against the
+filtered features already in $\boldsymbol\Phi$. A random $r$-dimensional
+subspace captures about $r/|P|$, so report that floor too. This extends
+\code{spectral\_profile.py}. If SSL embeddings do not clearly beat the spectrum
+ends on Roman-empire and Minesweeper, stop here.
+
+\paragraph{Fairness.}
+If $\Z$ changes for LASS, change it for $k$-Center, Leverage, V-opt and LAGS
+(and FeatProp's propagated features) as well, or report both versions.
+
+\subsection{II.2\quad A frozen SSL encoder with a linear probe as a decoder}\label{sec:probe}
+
+Add a decoder $f_{\Emb}$: a frozen, label-free encoder followed by a ridge probe,
+\begin{equation}
+\hat{\Y}=\Emb\,\W(S),\qquad \W(S)=\big(\Emb_S^\top\Emb_S+\lambda\I\big)^{-1}\Emb_S^\top\Y_S,
+\end{equation}
+with predictions $\arg\max\hat{\Y}$. A logistic probe is the usual SSL evaluation;
+the squared-loss probe is the one the theory covers. Frozen-encoder probes are the
+standard way to evaluate SSL and tend to do well with few labels, so $f_{\Emb}$ is
+a competitive decoder, not only a convenient one. This is the most promising
+single idea in this note, for three reasons.
+
+\begin{enumerate}
+  \item \textbf{The theory covers a benchmark decoder.} Let $\U$ be an
+  orthonormal (on the pool rows) basis of the top-$r$ principal directions of
+  $\Emb$. As $\lambda\to0$, the probe on those directions is the reference
+  spectral decoder $\hat{\Y}=\U\U_S^{+}\Y_S$, so Theorem~1 and Corollary~1 bound the
+  error of a decoder in the benchmark. This closes the gap stated in
+  Remark~1(i). $\Emb$ is label-free, so the decoder receives no label side
+  information.
+  \item \textbf{The surrogate is the decoder.} With $\Z=\Emb$, the ridge
+  objective of Proposition~1 is the decoder's own training objective. The
+  refinement then directly minimises the decoder's squared error on the pool,
+  which bounds its misclassifications by Corollary~1.
+  \item \textbf{Exact optima on small graphs.} The exhaustive search of
+  \code{optimality\_check.py} over the surrogate now certifies the optimum of the
+  squared-error objective for an actual benchmark decoder.
+\end{enumerate}
+
+At $k=C$ the budget can be smaller than the embedding dimension; use $\lambda>0$
+or the top-$r$ principal directions with $r\le k$. Effort: low to medium.
+
+\subsection{II.3\quad An SSL prototype baseline}\label{sec:proto}
+
+\citet{sorscher2022beyond}, already cited in the draft for EL2N-easy, proposed a
+label-free ``self-supervised prototype'' pruning score: $k$-means in an SSL
+embedding space, with distance to the nearest centroid as difficulty. With little
+data, keeping the easy (prototypical) examples worked best. The graph analogue is
+$k$-means with $k$ clusters on $\Emb$, selecting the pool node nearest each
+centroid: FeatProp \citep{wu2019featprop} run on $\Emb$ instead of propagated
+features.
+
+FeatProp is already among the strongest baselines in the v0.1 example results
+(78.9 $\pm$ 0.9 on Cora with GPR-GNN at $k=5C$, the best entry in that row). This
+could be the baseline LASS has to beat, and it is better to find out before a
+reviewer asks. Effort: low once $\Emb$ exists.
+
+\subsection{II.4\quad A JEPA-style pretext task that mirrors the landmark problem}\label{sec:jepa}
+
+\paragraph{Idea.}
+Use a context encoder $g_\theta$, a target encoder $g_\xi$ (an exponential moving
+average of $\theta$) and a predictor $p_\psi$, as in I-JEPA
+\citep{assran2023ijepa}. At each step, sample a visible set $V_{\mathrm{vis}}$
+with $|V_{\mathrm{vis}}|=\rho n$ ($\rho\approx0.05$, varied during training). The
+context encoder sees features only on $V_{\mathrm{vis}}$ (the others are replaced
+by a learned mask token) and passes messages over the full graph. The loss is
+\begin{equation}
+\mathcal{L}(\theta,\psi)=\frac{1}{|V\setminus V_{\mathrm{vis}}|}\sum_{v\notin V_{\mathrm{vis}}}
+\Big\|\,p_\psi\big(g_\theta(\X_{V_{\mathrm{vis}}},\mathbf{A})\big)_v-\sg\big[g_\xi(\X,\mathbf{A})_v\big]\Big\|_2^2 ,
+\end{equation}
+where $\sg$ is stop-gradient. This is the landmark problem without labels:
+recover every node from a small revealed set, in latent space.
+
+\paragraph{Two uses.}
+\begin{enumerate}[label=(\alph*)]
+  \item The trained encoder gives an embedding $\Emb$ for \cref{sec:ssl,sec:probe}.
+  \item The predictor gives a label-free score of any candidate set,
+  $J(S)=\mathcal{L}$ with $V_{\mathrm{vis}}=S$ at the trained parameters. It can
+  serve as a label-free selector, or replace Q-DEIM seeding in Step~3 before the
+  label-aware refinement.
+\end{enumerate}
+
+\paragraph{Risks.}
+Representation collapse is handled by the moving-average target and
+stop-gradient, as in BYOL and I-JEPA, but needs monitoring. $J(S)$ is meaningful
+only for set sizes seen in training, so vary $\rho$ to cover the budgets $k/n$.
+Novelty: Graph-JEPA \citep{skenderi2025graphjepa} works on whole graphs; the
+node-level literature needs checking. This is the most research-heavy idea here.
+Effort: high.
+
+\subsection{II.5\quad In-context foundation-model decoders}\label{sec:icl}
+
+Some graph foundation models predict every label in one forward pass from the
+graph, the features and the labelled nodes:
+\begin{itemize}
+  \item GraphAny \citep{zhao2024graphany} combines closed-form least-squares
+  predictors on $\X$, $\Ah\X$, $\Ah^2\X$, $(\I-\Ah)\X$ and $(\I-\Ah)^2\X$, the same
+  filters as $\Z$, through an inductive attention module.
+  \item GraphPFN \citep{eremeev2026graphpfn} is a prior-data fitted network in the
+  TabPFN line \citep{hollmann2023tabpfn}, pretrained on synthetic graphs.
+\end{itemize}
+
+\paragraph{Two uses.}
+\begin{enumerate}[label=(\alph*)]
+  \item A modern class of decoders for the benchmark.
+  \item Differentiable selection. The landmark set enters only as input, so the
+  mask $\mathbf{m}\in\{0,1\}^n$ can be relaxed to $[0,1]^n$ with
+  $\sum_v m_v=k$, and the pool loss differentiated with respect to $\mathbf{m}$
+  through one forward pass. This is \cref{sec:bilevel} without the bilevel
+  optimisation. How the mask is relaxed depends on the architecture (for example,
+  by scaling the label input or the attention to context nodes). Round and polish
+  with the swaps of \cref{sec:search}.
+\end{enumerate}
+
+\paragraph{Caveat: label leakage through pretraining.}
+If a model saw the labels of a benchmark graph during pretraining or
+fine-tuning, the decoder receives more than $y_S$, which breaks Problem~1. Check
+the training data of each checkpoint, prefer checkpoints pretrained only on
+synthetic graphs, and exclude any benchmark graph a model was trained on (GraphAny,
+for example, is trained on a single labelled graph). Effort: medium.
+
+\subsection{II.6\quad A note on joint embeddings of nodes and classes}\label{sec:joint}
+
+CLIP-style \citep{radford2021clip} or supervised contrastive
+\citep{khosla2020supcon} embeddings of nodes and classes use labels, so they are
+allowed only inside the selector, for example to cover each class's region of
+that space. The idea is weak because the decoder never sees that space, and
+coverage there need not help the decoder. It is better to keep labels in the
+objective (\cref{sec:ntk,sec:search,sec:bilevel,sec:setfn}) than in the
+representation.
+
+%=====================================================================
+\section{Suggested order}\label{sec:order}
+
+\Cref{tab:order} orders the ideas. The first two steps are drop-in changes to
+existing code, and each tests one of the two bottlenecks of
+\cref{sec:bottlenecks}. Effort labels are relative estimates.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\linewidth}{c>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.2cm}cX}
+\toprule
+Step & Idea & Plugs into & Effort & Tests or delivers \\
+\midrule
+1 & II.1 representation label profiles (\cref{sec:ssl}) & \code{spectral\_profile.py} & Low & Whether SSL fixes B2 \\
+1 & I.1 per-decoder NTK surrogate (\cref{sec:ntk}) & \code{context.py}, \code{design.py}, cache key in \code{runner.py} & Low & B1; surrogate fidelity \\
+2 & II.2 linear-probe decoder (\cref{sec:probe}) & \code{decoders.py} & Low--medium & Theory covers a benchmark decoder \\
+2 & II.3 SSL prototype baseline (\cref{sec:proto}) & \code{selectors/coreset.py} & Low & Strength of the strongest baseline \\
+3 & I.2 search with the real decoder (\cref{sec:search}) & New script & Medium & Measured optimality gaps \\
+Later & I.3--I.6, II.4, II.5 & & Medium--high & Research directions \\
+\bottomrule
+\end{tabularx}
+\caption{Suggested order of work.}\label{tab:order}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{refs,dl_ideas}
+\end{document}
