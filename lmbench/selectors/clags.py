@@ -8,6 +8,10 @@ Class-balanced objective on the pool P (labels known to the selector):
     L_ω(S) = Σ_{v∈P} ω_v ||y_v − W(S)^T z_v||²,   ω_v = |P| / (C · n_{y_v}),
 so every class contributes equally (fixes the rare-class blindness of the
 unweighted objective on imbalanced data such as Questions / Tolokers).
+balance="auto" (default) aligns the loss with the evaluation metric: balanced
+weights when the metric is class-balanced (ROC-AUC, used on binary datasets),
+unweighted when the metric is plain accuracy. Corollary 1 (unweighted) bounds
+the error count, Corollary 2 (weighted) bounds the balanced error.
 With G = Z_P^T Ω Z_P and H = Z_P^T Ω Y_P the exact rank-one formulas of plain
 LAGS still hold:
     u = M z, d = 1 + z^T u, e = y − W^T z,  W' = W + u e^T / d,
@@ -104,11 +108,15 @@ def certificate_basis(ctx, k, rng, r0=64, hops=2, rho=0.9, beta=2.0, r_cap=256):
     return orthonormalize_on(cand[:, sel[:r]], P), hist[r - 1], Yp
 
 
-def clags(ctx, k, rng, lam=1.0, balance=True, candidates=4000, min_per_class=1,
+def clags(ctx, k, rng, lam=1.0, balance="auto", candidates=4000, min_per_class=1,
           swap_rounds=2, swap_candidates=1000, tau=None, certify=True,
           r0=64, hops=2, rho=0.9, beta=2.0, r_cap=256, **_):
     log = get_logger()
     P, yv, C = ctx.pool, ctx.y_visible, ctx.num_classes
+    if balance == "auto":
+        # metric-aligned weighting: balanced metric (ROC-AUC on binary data) ->
+        # class-balanced loss; plain accuracy -> unweighted loss (Corollaries 1-2)
+        balance = bool(ctx.is_binary)
     eng = BalancedEngine(ctx.Z, yv, P, C, lam, balance)
     available = np.ones(ctx.n, dtype=bool)
     in_pool = np.zeros(ctx.n, dtype=bool)
