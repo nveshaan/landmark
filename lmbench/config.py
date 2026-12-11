@@ -9,7 +9,7 @@ import yaml
 DEFAULTS: dict = {
     "data_root": "data",
     "results_dir": "results",
-    "device": "mps",           # mps | cuda | cpu | auto
+    "device": "auto",          # auto | cpu | cuda
     "num_threads": 0,          # 0 = leave torch default
     "continue_on_error": True,
     "datasets": ["cora", "roman-empire"],
@@ -18,9 +18,10 @@ DEFAULTS: dict = {
     "test_fraction": 0.3,
     "budget_multipliers": [1, 2, 5, 10, 20],   # k = multiplier * num_classes
     "include_full_pool_ceiling": True,
+    "guarantee_delta": 0.05,   # confidence for the logged test-error bounds
     "selectors": ["random", "stratified", "degree", "pagerank", "kcenter",
                   "featprop", "leverage", "vopt", "el2n_easy", "lags", "lass",
-                  "lass_noref", "lass_lowfreq"],
+                  "lass_noref", "lass_lowfreq", "clags"],
     "decoders": ["mlp", "gcn", "gprgnn"],
     "features": {
         "hops": 2,              # propagation hops for the selector representation Z
@@ -37,6 +38,8 @@ DEFAULTS: dict = {
         "lass": {"r0": 64, "rho": 0.9, "beta": 2.0, "r_cap": 256, "hops": 2, "lam": 1.0,
                  "candidates": 4000, "min_per_class": 1, "swap_rounds": 2,
                  "swap_candidates": 1000},
+        "clags": {"lam": 1.0, "balance": "auto", "candidates": 4000, "min_per_class": 1,
+                  "swap_rounds": 2, "swap_candidates": 1000, "certify": True},
         "el2n_easy": {"epochs": 20, "repeats": 3, "per_class": True},
         "el2n_hard": {"epochs": 20, "repeats": 3, "per_class": True},
         "pagerank": {"alpha": 0.85, "iters": 100},

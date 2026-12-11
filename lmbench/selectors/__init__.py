@@ -37,7 +37,9 @@ SELECTORS = {
     "lass": lass,
     "lass_noref": lass_noref,
     "lass_lowfreq": lass_lowfreq,
+    # ours (final): certified, class-balanced LAGS
     "clags": clags,
+    "clags_bal": lambda ctx, k, rng, **p: clags(ctx, k, rng, **dict(p, balance=True)),   # ablation
 }
 
 LABEL_AWARE = {"stratified", "el2n_easy", "el2n_hard", "lags", "lags_noswap",

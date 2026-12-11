@@ -1,0 +1,17 @@
+\begin{table}[h]\centering\small
+\begin{tabular}{llcrcccccc}\toprule
+Dataset & Decoder & $k$ & runs & err$_P$ & err$_T$ & max gap & $\Delta_k$ & bound & coverage \\ \midrule
+Cora & GPR-GNN & 7 & 12 & 0.497 & 0.492 & +0.029 & 0.209 & 0.706 & 100\% \\
+Cora & GPR-GNN & 35 & 12 & 0.247 & 0.242 & +0.014 & 0.406 & 0.654 & 100\% \\
+Cora & GPR-GNN & 140 & 12 & 0.177 & 0.177 & +0.040 & 0.697 & 0.873 & 100\% \\
+Cora & MLP & 7 & 12 & 0.713 & 0.718 & +0.026 & 0.209 & 0.923 & 100\% \\
+Cora & MLP & 35 & 12 & 0.563 & 0.575 & +0.032 & 0.406 & 0.969 & 100\% \\
+Cora & MLP & 140 & 12 & 0.437 & 0.464 & +0.063 & 0.697 & 1.133 & 100\% \\
+PubMed & GPR-GNN & 3 & 12 & 0.400 & 0.397 & +0.009 & 0.061 & 0.461 & 100\% \\
+PubMed & GPR-GNN & 15 & 12 & 0.259 & 0.258 & +0.014 & 0.122 & 0.381 & 100\% \\
+PubMed & GPR-GNN & 60 & 12 & 0.210 & 0.212 & +0.007 & 0.222 & 0.432 & 100\% \\
+PubMed & MLP & 3 & 12 & 0.494 & 0.495 & +0.009 & 0.061 & 0.555 & 100\% \\
+PubMed & MLP & 15 & 12 & 0.403 & 0.406 & +0.011 & 0.122 & 0.525 & 100\% \\
+PubMed & MLP & 60 & 12 & 0.277 & 0.282 & +0.012 & 0.222 & 0.498 & 100\% \\
+\bottomrule\end{tabular}
+\caption{Empirical check of \cref{thm:test} ($\delta=0.05$): 144 runs (Random, FeatProp, LAGS and C-LAGS; 3 seeds; 30\% stratified test split). err$_P$ and err$_T$ are the decoder's mean error on the pool and test nodes; max gap is the largest observed err$_T-$err$_P$; bound $=$ err$_P+\Delta_k$; coverage is the fraction of runs with err$_T\le$ bound (theory: $\ge95\%$).}\label{tab:testcheck}\end{table}

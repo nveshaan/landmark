@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import friedmanchisquare, wilcoxon
 
-OURS = "lass"
+OURS = "clags"
 
 
 def load(results_dir):

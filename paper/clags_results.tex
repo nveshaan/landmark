@@ -1,0 +1,16 @@
+We first check that balancing removes the failure mode. Recomputing the
+selections of \cref{sec:imbalance} (seed 0) with C-LAGS gives:
+\begin{center}\small
+\begin{tabular}{lcccc}\toprule
+& \multicolumn{2}{c}{Tolokers (21.8\%)} & \multicolumn{2}{c}{Questions (3.0\%)}\\ \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Minority share among landmarks & $k{=}10$ & $k{=}40$ & $k{=}10$ & $k{=}40$ \\ \midrule
+LAGS (unbalanced) & 0.20 & 0.10 & 0.10 & 0.03 \\
+\textbf{C-LAGS} & \textbf{0.50} & \textbf{0.30} & \textbf{0.90} & \textbf{0.55} \\
+\bottomrule\end{tabular}
+\end{center}
+C-LAGS now gives the rare class a substantial share of the landmarks. At very
+small budgets it can over-represent the rare class (0.90 on Questions at
+$k{=}10$), because each class carries equal total weight. \emph{The full
+C-LAGS evaluation (all datasets, both regimes, 10 seeds), together with the
+certificate statistics logged per run, is pending and will fill this
+subsection.}

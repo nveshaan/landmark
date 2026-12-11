@@ -1,0 +1,19 @@
+\begin{table}[t]\centering\small
+\begin{tabular}{lcccccc}\toprule
+& \multicolumn{3}{c}{Original features} & \multicolumn{3}{c}{Structural (feature-scarce)}\\ \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Selector & GCN & GPR-GNN & MLP & GCN & GPR-GNN & MLP \\ \midrule
+LAGS (unbalanced C-LAGS) & \textbf{2.7} & \textbf{3.9} & \textbf{3.5} & 5.3 & 4.9 & 5.2 \\
+LASS (a priori) & 5.2 & 4.8 & 4.8 & 5.8 & 4.9 & 5.2 \\
+EL2N-easy & 4.2 & 5.3 & 5.0 & 8.8 & 9.2 & 9.2 \\
+LASS-noref & 5.7 & 5.3 & 6.1 & 7.0 & 6.8 & 7.2 \\
+FeatProp & 6.4 & 5.5 & 5.9 & \textbf{5.1} & \textbf{4.8} & \textbf{4.0} \\
+LASS-lowfreq & 5.8 & 5.7 & 5.3 & 6.2 & 5.6 & 6.1 \\
+Stratified & 6.9 & 6.6 & 7.4 & 5.9 & 6.1 & 5.5 \\
+V-opt & 7.3 & 7.1 & 6.4 & 9.0 & 9.6 & 9.2 \\
+PageRank & 7.9 & 8.0 & 8.6 & 5.6 & 5.9 & 6.9 \\
+$k$-Center & 9.0 & 9.1 & 10.4 & 9.9 & 10.1 & 10.2 \\
+Random & 9.9 & 9.3 & 9.0 & 6.1 & 6.5 & 4.1 \\
+Degree & 9.2 & 9.4 & 9.7 & 6.1 & 6.3 & 6.9 \\
+Leverage & 10.8 & 11.0 & 8.9 & 10.2 & 10.3 & 11.3 \\
+\bottomrule\end{tabular}
+\caption{Full benchmark: average rank (lower is better) of AUBC across the 10 datasets; 13 selectors, 10 seeds, budgets $k\in\{1,2,5,10,20\}\cdot C$. Friedman tests reject equal performance in all six settings ($p\le0.011$; $p<10^{-3}$ in five).}\label{tab:ranks}\end{table}

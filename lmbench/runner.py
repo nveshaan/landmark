@@ -18,7 +18,7 @@ from .context import build_context
 from .data import load_dataset
 from .decoders import DecoderRunner
 from .logging_utils import Progress, get_logger
-from .metrics import evaluate
+from .metrics import evaluate, guarantee_fields
 from .selectors import SELECTORS
 from .splits import stratified_split
 from .store import ResultStore
@@ -33,11 +33,7 @@ def _rng(*parts) -> np.random.Generator:
 
 def _device(cfg) -> torch.device:
     if cfg["device"] == "auto":
-        if torch.cuda.is_available():
-            return torch.device("cuda")
-        if torch.backends.mps.is_available():
-            return torch.device("mps")
-        return torch.device("cpu")
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
     return torch.device(cfg["device"])
 
 
@@ -151,6 +147,9 @@ def _run_seed(cfg, ctx, dec_runner, store, prog, seed, s_jobs):
             try:
                 probs = dec_runner.predict(j["decoder"], idx, cfg["decoder_params"], seed)
                 met = evaluate(probs, ctx.y, ctx.test, ctx.is_binary)
+                if sel != "full_pool":   # test-set guarantee (Theorem: transductive bound)
+                    met.update(guarantee_fields(probs, ctx.y, ctx.pool, ctx.test, len(idx),
+                                                cfg.get("guarantee_delta", 0.05)))
             except Exception as exc:  # noqa: BLE001
                 log.error("decoder %s failed on %s: %s", j["decoder"], key, exc)
                 store.add_error(dict(j, stage="decode", error=repr(exc), tb=traceback.format_exc()))

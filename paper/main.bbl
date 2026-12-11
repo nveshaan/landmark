@@ -1,0 +1,164 @@
+\begin{thebibliography}{25}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Cai et~al.(2017)Cai, Zheng, and Chang]{cai2017age}
+Hongyun Cai, Vincent~W. Zheng, and Kevin Chen-Chuan Chang.
+\newblock Active learning for graph embedding.
+\newblock \emph{arXiv:1705.05085}, 2017.
+
+\bibitem[Chien et~al.(2021)Chien, Peng, Li, and Milenkovic]{chien2021gprgnn}
+Eli Chien, Jianhao Peng, Pan Li, and Olgica Milenkovic.
+\newblock Adaptive universal generalized pagerank graph neural network.
+\newblock In \emph{ICLR}, 2021.
+
+\bibitem[Das and Kempe(2011)]{das2011submodular}
+Abhimanyu Das and David Kempe.
+\newblock Submodular meets spectral: Greedy algorithms for subset selection,
+  sparse approximation and dictionary selection.
+\newblock In \emph{ICML}, 2011.
+
+\bibitem[Dem{\v{s}}ar(2006)]{demsar2006}
+Janez Dem{\v{s}}ar.
+\newblock Statistical comparisons of classifiers over multiple data sets.
+\newblock \emph{Journal of Machine Learning Research}, 7:\penalty0 1--30, 2006.
+
+\bibitem[Drineas et~al.(2012)Drineas, Magdon-Ismail, Mahoney, and
+  Woodruff]{drineas2012leverage}
+Petros Drineas, Malik Magdon-Ismail, Michael~W. Mahoney, and David~P. Woodruff.
+\newblock Fast approximation of matrix coherence and statistical leverage.
+\newblock \emph{Journal of Machine Learning Research}, 13:\penalty0 3475--3506,
+  2012.
+
+\bibitem[Drma{\v{c}} and Gugercin(2016)]{drmac2016qdeim}
+Zlatko Drma{\v{c}} and Serkan Gugercin.
+\newblock A new selection operator for the discrete empirical interpolation
+  method---improved a priori error bound and extensions.
+\newblock \emph{SIAM Journal on Scientific Computing}, 38\penalty0
+  (2):\penalty0 A631--A648, 2016.
+
+\bibitem[El-Yaniv and Pechyony(2009)]{elyaniv2009transductive}
+Ran El-Yaniv and Dmitry Pechyony.
+\newblock Transductive {R}ademacher complexity and its applications.
+\newblock \emph{Journal of Artificial Intelligence Research}, 35:\penalty0
+  193--234, 2009.
+
+\bibitem[Gu and Eisenstat(1996)]{gu1996rrqr}
+Ming Gu and Stanley~C. Eisenstat.
+\newblock Efficient algorithms for computing a strong rank-revealing {QR}
+  factorization.
+\newblock \emph{SIAM Journal on Scientific Computing}, 17\penalty0
+  (4):\penalty0 848--869, 1996.
+
+\bibitem[Ji and Han(2012)]{ji2012vopt}
+Ming Ji and Jiawei Han.
+\newblock A variance minimization criterion to active learning on graphs.
+\newblock In \emph{AISTATS}, 2012.
+
+\bibitem[Kipf and Welling(2017)]{kipf2017gcn}
+Thomas~N. Kipf and Max Welling.
+\newblock Semi-supervised classification with graph convolutional networks.
+\newblock In \emph{ICLR}, 2017.
+
+\bibitem[Ma et~al.(2026)Ma, Ma, Erfani, and Bailey]{ma2026learnal}
+Xueqi Ma, Xingjun Ma, Sarah~Monazam Erfani, and James Bailey.
+\newblock Learnable coreset selection for graph active learning.
+\newblock \emph{Transactions on Machine Learning Research}, 2026.
+
+\bibitem[Page et~al.(1999)Page, Brin, Motwani, and Winograd]{page1999pagerank}
+Lawrence Page, Sergey Brin, Rajeev Motwani, and Terry Winograd.
+\newblock The {PageRank} citation ranking: Bringing order to the web.
+\newblock Technical report, Stanford InfoLab, 1999.
+
+\bibitem[Paul et~al.(2021)Paul, Ganguli, and Dziugaite]{paul2021diet}
+Mansheej Paul, Surya Ganguli, and Gintare~Karolina Dziugaite.
+\newblock Deep learning on a data diet: Finding important examples early in
+  training.
+\newblock In \emph{NeurIPS}, 2021.
+
+\bibitem[Platonov et~al.(2023)Platonov, Kuznedelev, Diskin, Babenko, and
+  Prokhorenkova]{platonov2023critical}
+Oleg Platonov, Denis Kuznedelev, Michael Diskin, Artem Babenko, and Liudmila
+  Prokhorenkova.
+\newblock A critical look at the evaluation of {GNNs} under heterophily: Are we
+  really making progress?
+\newblock In \emph{ICLR}, 2023.
+
+\bibitem[Sener and Savarese(2018)]{sener2018coreset}
+Ozan Sener and Silvio Savarese.
+\newblock Active learning for convolutional neural networks: A core-set
+  approach.
+\newblock In \emph{ICLR}, 2018.
+
+\bibitem[Serfling(1974)]{serfling1974}
+Robert~J. Serfling.
+\newblock Probability inequalities for the sum in sampling without replacement.
+\newblock \emph{The Annals of Statistics}, 2\penalty0 (1):\penalty0 39--48,
+  1974.
+
+\bibitem[Shchur et~al.(2018)Shchur, Mumme, Bojchevski, and
+  G{\"u}nnemann]{shchur2018pitfalls}
+Oleksandr Shchur, Maximilian Mumme, Aleksandar Bojchevski, and Stephan
+  G{\"u}nnemann.
+\newblock Pitfalls of graph neural network evaluation.
+\newblock \emph{arXiv:1811.05868}, 2018.
+
+\bibitem[Sorscher et~al.(2022)Sorscher, Geirhos, Shekhar, Ganguli, and
+  Morcos]{sorscher2022beyond}
+Ben Sorscher, Robert Geirhos, Shashank Shekhar, Surya Ganguli, and Ari~S.
+  Morcos.
+\newblock Beyond neural scaling laws: Beating power law scaling via data
+  pruning.
+\newblock In \emph{NeurIPS}, 2022.
+
+\bibitem[Welch(1982)]{welch1982}
+William~J. Welch.
+\newblock Algorithmic complexity: Three {NP}-hard problems in computational
+  statistics.
+\newblock \emph{Journal of Statistical Computation and Simulation}, 15\penalty0
+  (1):\penalty0 17--25, 1982.
+
+\bibitem[Wu et~al.(2019{\natexlab{a}})Wu, Souza, Zhang, Fifty, Yu, and
+  Weinberger]{wu2019sgc}
+Felix Wu, Amauri Souza, Tianyi Zhang, Christopher Fifty, Tao Yu, and Kilian
+  Weinberger.
+\newblock Simplifying graph convolutional networks.
+\newblock In \emph{ICML}, 2019{\natexlab{a}}.
+
+\bibitem[Wu et~al.(2019{\natexlab{b}})Wu, Xu, Singh, Yang, and
+  Dubrawski]{wu2019featprop}
+Yuexin Wu, Yichong Xu, Aarti Singh, Yiming Yang, and Artur Dubrawski.
+\newblock Active learning for graph neural networks via node feature
+  propagation.
+\newblock \emph{arXiv:1910.07567}, 2019{\natexlab{b}}.
+
+\bibitem[Yang et~al.(2016)Yang, Cohen, and Salakhudinov]{yang2016planetoid}
+Zhilin Yang, William Cohen, and Ruslan Salakhudinov.
+\newblock Revisiting semi-supervised learning with graph embeddings.
+\newblock In \emph{ICML}, 2016.
+
+\bibitem[Zhang et~al.(2021{\natexlab{a}})Zhang, Wang, You, Cao, Huang, Shan,
+  Yang, and Cui]{zhang2021rim}
+Wentao Zhang, Yexin Wang, Zhenbang You, Meng Cao, Ping Huang, Jiulong Shan, Zhi
+  Yang, and Bin Cui.
+\newblock {RIM}: Reliable influence-based active learning on graphs.
+\newblock In \emph{NeurIPS}, 2021{\natexlab{a}}.
+
+\bibitem[Zhang et~al.(2021{\natexlab{b}})Zhang, Yang, Wang, Shen, Li, Wang, and
+  Cui]{zhang2021grain}
+Wentao Zhang, Zhi Yang, Yexin Wang, Yu~Shen, Yang Li, Liang Wang, and Bin Cui.
+\newblock {GRAIN}: Improving data efficiency of graph neural networks via
+  diversified influence maximization.
+\newblock \emph{Proceedings of the VLDB Endowment}, 14\penalty0 (11),
+  2021{\natexlab{b}}.
+
+\bibitem[Zhu(2015)]{zhu2015teaching}
+Xiaojin Zhu.
+\newblock Machine teaching: An inverse problem to machine learning and an
+  approach toward optimal education.
+\newblock In \emph{AAAI}, 2015.
+
+\end{thebibliography}

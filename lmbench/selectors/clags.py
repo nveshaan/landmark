@@ -22,7 +22,7 @@ Certificate (theory)
 --------------------
 Theorem (two-factor bound) holds for ANY landmark set S: with a label-aligned
 basis U (U_P orthonormal) and residual E_P = Y_P − U_P U_P^T Y_P,
-    ||Y_P − U_P U_S^+ Y_S||_F ≤ (1 + ||U_S^+||) ||E_P||_F,
+    ||Y_P − U_P U_S^+ Y_S||_F ≤ ||E_P||_F + ||U_S^+|| ||E_S||_F ≤ (1 + ||U_S^+||) ||E_P||_F,
     #misclassified pool nodes ≤ 2 (1 + ||U_S^+||)² ||E_P||_F².
 C-LAGS computes this certificate a posteriori for its own S (logged in
 ctx.diag). Optional guard tau: a swap is accepted only if the normalised
@@ -92,16 +92,18 @@ class BalancedEngine:
         return self.Y_norm - 2 * float((W * self.H).sum()) + float((W * (self.G @ W)).sum())
 
 
-def certificate_basis(ctx, k, rng, r0=64, hops=2, rho=0.9, beta=2.0, r_cap=256):
+def certificate_basis(ctx, k, rng, r0=64, hops=2, rho=0.9, beta=2.0, r_cap=256,
+                      weight_features=False):
     """Label-aligned basis U (U_P orthonormal) used for the certificate.
-    Shares LASS's cache, so it is computed once per (dataset, mode, seed)."""
+    The candidate vectors are label-free (weight_features=False), which the
+    test-set guarantee requires; only the choice of columns uses pool labels."""
     P = ctx.pool
     C = ctx.num_classes
     Yp = np.eye(C)[ctx.y_visible[P]]
     cache = ctx.__dict__.setdefault("_spectral_cache", {})
-    pkey = (r0, hops, True, True, len(P), int(P.sum()), int(P[:50].sum()))
+    pkey = (r0, hops, True, weight_features, len(P), int(P.sum()), int(P[:50].sum()))
     if ("basis",) + pkey not in cache:
-        cand, kinds, freqs = candidate_basis(ctx, rng, r0, hops, True, True, True)
+        cand, kinds, freqs = candidate_basis(ctx, rng, r0, hops, True, True, weight_features)
         cache[("basis",) + pkey] = (cand, kinds, freqs, forward_select(cand[P], Yp, r_cap, rho))
     cand, _, _, (sel, hist) = cache[("basis",) + pkey]
     r = int(max(1, min(len(sel), np.floor(k / beta))))
@@ -189,10 +191,16 @@ def clags(ctx, k, rng, lam=1.0, balance="auto", candidates=4000, min_per_class=1
     if U is not None:   # a-posteriori certificate (Theorem: two-factor bound)
         nu = pinv_norm(U[S])
         E_norm = float(np.sqrt(max((Yp ** 2).sum() * (1 - captured), 0.0)))
+        # tighter bound: ||E_P|| + nu * ||E_S||  (E_S = residual on the landmarks)
+        UP = U[P]
+        pos = np.searchsorted(P, S)
+        E_S = (Yp - UP @ (UP.T @ Yp))[pos]
+        tight = E_norm + nu * float(np.linalg.norm(E_S))
         Yhat = U[P] @ np.linalg.lstsq(U[S], np.eye(C)[yv[S]], rcond=None)[0]
         ctx.diag = dict(cert_r=U.shape[1], cert_energy=round(float(captured), 4),
                         cert_nu=round(nu, 4), cert_nu_norm=round(nu * scale, 4),
                         cert_bound=round((1 + nu) * E_norm, 4),
+                        cert_bound_tight=round(tight, 4),
                         cert_err=round(float(np.linalg.norm(Yp - Yhat)), 4),
                         cert_misclass_bound=round(min(2 * ((1 + nu) * E_norm) ** 2 / len(P), 1.0), 4),
                         minority_share=round(float(np.mean(yv[S] == np.argmin(np.bincount(yv[P], minlength=C)))), 4))

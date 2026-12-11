@@ -4,17 +4,48 @@ All node labels are known. Choose **k landmark nodes** whose labels, given to a
 fixed decoder, let it recover the labels of the remaining nodes as accurately as
 possible, on both homophilous and heterophilous graphs.
 
-Our method is **LASS** (Label-Aligned Spectral Sampling), in `lmbench/selectors/spectral.py`:
-1. Build candidate basis vectors: graph eigenvectors from both ends of the spectrum,
-   plus low- and high-pass filtered features weighted by one-feature logistic regression.
-2. Pick the few vectors that capture the most label energy (greedy forward regression).
-3. Seed well-conditioned landmarks for that basis (Q-DEIM, pivoted QR), plus one per class.
-4. Fill the remaining budget by label-aware greedy + swaps (LAGS engine), keeping the seeds frozen.
+Our method is **C-LAGS** (Certified, class-Balanced Label-Aware Greedy Selection), in `lmbench/selectors/clags.py`:
+1. Class-balanced or unweighted ridge surrogate, matched to the evaluation metric (`balance="auto"`:
+   balanced when the metric is ROC-AUC on binary data, unweighted for accuracy).
+2. One landmark per class, then greedy selection with exact rank-one updates, then 1-swap search.
+3. An a-posteriori **certificate** for the chosen set: (1+ν)·||E_P|| and the tighter ||E_P|| + ν·||E_S||,
+   logged as `cert_*` columns. An optional guard `tau` caps how far swaps can loosen it.
 
-The reconstruction error splits into a basis factor and a sampling factor,
-which gives an accuracy guarantee; each run logs this certificate. Ablations:
-`lass_noref`, `lass_lowfreq`. The earlier method, `lags`, is kept as a baseline.
-See `paper/main.pdf` for the method, theorems with proofs, and protocol.
+Variants and ablations: `clags_bal` (always balanced), `lags` (never balanced), `lass` (a-priori
+guarantee via frozen Q-DEIM seeds), `lass_noref`, `lass_lowfreq`.
+See `paper/main.pdf` for the method, theorems with proofs, and results.
+
+## Re-running only C-LAGS on an existing results folder
+
+```bat
+:: keep the old (always-balanced) C-LAGS runs as the ablation 'clags_bal' ...
+python remove_selector.py --results-dir results --selectors clags --rename-to clags_bal
+:: ... or delete them instead:
+::   python remove_selector.py --results-dir results --selectors clags
+python run_benchmark.py --config configs\clags_only.yaml --dry-run
+python run_benchmark.py --config configs\clags_only.yaml
+python summarize.py --results-dir results --ours clags
+```
+
+## Is the certificate a useful quality predictor?
+
+```bat
+python certificate_eval.py --config configs\default.yaml
+```
+This computes the certificate for every cached landmark set of every selector, using one shared
+basis per (dataset, mode, seed, budget). It then reports the Spearman / Kendall rank correlation
+across selectors between the certificate and GNN accuracy, with class coverage and a random score
+as reference predictors. Results go to `results/summary/certificate_corr.md` plus CSVs. It is
+resumable and supports `--datasets` / `--seeds` to restrict the run.
+
+## Test-set guarantee
+
+Every run (from v0.5 on) also logs the decoder's pool error, its test error, and the
+bound "test error ≤ pool error + Δ_k" (Theorem 4 in the paper; δ = 0.05). It holds for any
+decoder that sees only the landmark labels, uniformly over all landmark sets. Summary:
+```bat
+python test_guarantee_report.py --results-dir results
+```
 
 ## Quick start
 
@@ -63,14 +94,16 @@ lmbench/
   graph.py         normalisation, homophily, multi-hop and spectral features, PageRank
   context.py       per-(dataset, feature mode) shared state + feature cache
   splits.py        fixed stratified test split per seed
-  selectors/       spectral.py (LASS, ours), design.py (leverage, V-opt, LAGS engine),
+  selectors/       clags.py (C-LAGS, ours), spectral.py (LASS), design.py (leverage, V-opt, LAGS),
                    simple.py, coreset.py, labelaware.py (EL2N)
   decoders.py      MLP, GCN, GPR-GNN, label propagation (fixed hyperparameters)
   metrics.py       accuracy, macro-F1, ROC-AUC (primary = dataset standard)
   store.py         crash-safe results + selection cache
   runner.py        the resumable benchmark loop
 prepare_data.py  run_benchmark.py  summarize.py  spectral_profile.py  optimality_check.py
-configs/ default.yaml  small.yaml  quick.yaml  synthetic.yaml
+certificate_eval.py  remove_selector.py  test_guarantee_report.py
+previous_results/  full-run summary tables without C-LAGS
+configs/ default.yaml  clags_only.yaml  small.yaml  quick.yaml  synthetic.yaml
 paper/   main.tex  refs.bib
 ```
 

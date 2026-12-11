@@ -1,7 +1,7 @@
 # Full benchmark: homophilous + heterophilous datasets, both feature regimes.
 data_root: data
 results_dir: results
-device: mps    # mps | cuda | cpu | auto
+device: auto
 
 datasets:
   # homophilous
@@ -25,5 +25,5 @@ budget_multipliers: [1, 2, 5, 10, 20]   # k = multiplier x number of classes
 include_full_pool_ceiling: true
 
 selectors: [random, stratified, degree, pagerank, kcenter, featprop,
-            leverage, vopt, el2n_easy, lags, lass, lass_noref, lass_lowfreq]
+            leverage, vopt, el2n_easy, lags, lass, lass_noref, lass_lowfreq, clags]
 decoders: [mlp, gcn, gprgnn]
