@@ -2,29 +2,27 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\@writefile{toc}{\contentsline {section}{\numberline {1}What C-LAGS changes for this plan}{1}{section.1}\protected@file@percent }
-\newlabel{sec:changes}{{1}{1}{What C-LAGS changes for this plan}{section.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1}What draft v0.6 changes for this plan}{1}{section.1}\protected@file@percent }
+\newlabel{sec:changes}{{1}{1}{What draft v0.6 changes for this plan}{section.1}{}}
 \newlabel{sec:changes@cref}{{[section][1][]1}{[1][1][]1}}
-\@writefile{toc}{\contentsline {section}{\numberline {2}Where deep learning can help}{1}{section.2}\protected@file@percent }
-\newlabel{sec:bottlenecks}{{2}{1}{Where deep learning can help}{section.2}{}}
-\newlabel{sec:bottlenecks@cref}{{[section][2][]2}{[1][1][]1}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Three bottlenecks}{1}{subsection.2.1}\protected@file@percent }
-\newlabel{sec:three}{{2.1}{1}{Three bottlenecks}{subsection.2.1}{}}
-\newlabel{sec:three@cref}{{[subsection][1][2]2.1}{[1][1][]1}}
-\@writefile{toc}{\contentsline {paragraph}{B1: the selection objective does not model the decoders.}{1}{section*.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Status of each idea after the move from LASS to C-LAGS.}}{2}{table.1}\protected@file@percent }
-\newlabel{tab:changes}{{1}{2}{Status of each idea after the move from LASS to C-LAGS}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Status of each idea after draft v0.6.}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:changes}{{1}{2}{Status of each idea after draft v0.6}{table.1}{}}
 \newlabel{tab:changes@cref}{{[table][1][]1}{[1][1][]2}}
-\@writefile{toc}{\contentsline {paragraph}{B2: the representation is weak where C-LAGS loses.}{2}{section*.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{B3: selection may not be the bottleneck at all.}{2}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Where deep learning can help}{2}{section.2}\protected@file@percent }
+\newlabel{sec:bottlenecks}{{2}{2}{Where deep learning can help}{section.2}{}}
+\newlabel{sec:bottlenecks@cref}{{[section][2][]2}{[1][1][]2}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Remaining weaknesses of C-LAGS}{2}{subsection.2.1}\protected@file@percent }
+\newlabel{sec:three}{{2.1}{2}{Remaining weaknesses of C-LAGS}{subsection.2.1}{}}
+\newlabel{sec:three@cref}{{[subsection][1][2]2.1}{[1][1][]2}}
+\@writefile{toc}{\contentsline {paragraph}{W1: the surrogate may saturate.}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{W2: the selection objective does not model the decoders.}{2}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{W3: the decoder limits parts of the structural regime.}{2}{section*.3}\protected@file@percent }
 \citation{jacot2018ntk}
-\citation{rahimi2007random}
-\citation{williams2001nystrom}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}$\mathbf  {Z}$ now has two jobs}{3}{subsection.2.2}\protected@file@percent }
-\newlabel{sec:twojobs}{{2.2}{3}{$\Z $ now has two jobs}{subsection.2.2}{}}
-\newlabel{sec:twojobs@cref}{{[subsection][2][2]2.2}{[1][2][]3}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Ground rule: where labels may enter}{3}{subsection.2.3}\protected@file@percent }
-\newlabel{sec:rules}{{2.3}{3}{Ground rule: where labels may enter}{subsection.2.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}$\mathbf  {Z}$ has two jobs}{3}{subsection.2.2}\protected@file@percent }
+\newlabel{sec:twojobs}{{2.2}{3}{$\Z $ has two jobs}{subsection.2.2}{}}
+\newlabel{sec:twojobs@cref}{{[subsection][2][2]2.2}{[1][3][]3}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Ground rules}{3}{subsection.2.3}\protected@file@percent }
+\newlabel{sec:rules}{{2.3}{3}{Ground rules}{subsection.2.3}{}}
 \newlabel{sec:rules@cref}{{[subsection][3][2]2.3}{[1][3][]3}}
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Where labels may enter.}}{3}{table.2}\protected@file@percent }
 \newlabel{tab:rules}{{2}{3}{Where labels may enter}{table.2}{}}
@@ -32,37 +30,37 @@
 \@writefile{toc}{\contentsline {section}{\numberline {3}Part I: deep learning for decoder-aware selection}{3}{section.3}\protected@file@percent }
 \newlabel{sec:part1}{{3}{3}{Part I: deep learning for decoder-aware selection}{section.3}{}}
 \newlabel{sec:part1@cref}{{[section][3][]3}{[1][3][]3}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}I.1\hskip 1em\relax A surrogate for each decoder from its neural tangent kernel}{3}{subsection.3.1}\protected@file@percent }
-\newlabel{sec:ntk}{{3.1}{3}{I.1\quad A surrogate for each decoder from its neural tangent kernel}{subsection.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}I.1\hskip 1em\relax A high-rank surrogate: control first, then the neural tangent kernel}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:ntk}{{3.1}{3}{I.1\quad A high-rank surrogate: control first, then the neural tangent kernel}{subsection.3.1}{}}
 \newlabel{sec:ntk@cref}{{[subsection][1][3]3.1}{[1][3][]3}}
-\@writefile{toc}{\contentsline {paragraph}{Idea.}{3}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Control without deep learning.}{3}{section*.4}\protected@file@percent }
+\citation{rahimi2007random}
+\citation{williams2001nystrom}
 \citation{cho2009kernel}
 \citation{du2019gntk}
-\@writefile{toc}{\contentsline {paragraph}{The three decoders have simple kernels.}{4}{section*.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Why it helps.}{4}{section*.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Implementation and risk.}{4}{section*.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}I.2\hskip 1em\relax Search with the real decoder: headroom first, then the yardstick}{4}{subsection.3.2}\protected@file@percent }
-\newlabel{sec:search}{{3.2}{4}{I.2\quad Search with the real decoder: headroom first, then the yardstick}{subsection.3.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Idea.}{4}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The three decoders have simple kernels.}{4}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Why it helps.}{4}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Measuring fidelity.}{4}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Implementation and risk.}{4}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}I.2\hskip 1em\relax Selection on the decoder's own pool error}{4}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:search}{{3.2}{4}{I.2\quad Selection on the decoder's own pool error}{subsection.3.2}{}}
 \newlabel{sec:search@cref}{{[subsection][2][3]3.2}{[1][4][]4}}
-\@writefile{toc}{\contentsline {paragraph}{Idea.}{4}{section*.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{First use: a headroom test.}{4}{section*.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Second use: ground truth for the class weights.}{4}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Why this is now the lead direction.}{4}{section*.10}\protected@file@percent }
 \citation{xie2019subset}
 \citation{lorraine2020implicit}
 \citation{borsos2020coresets}
 \citation{jin2022gcond}
 \citation{ilyas2022datamodels}
 \citation{bilmes2017dsf}
-\citation{nemhauser1978analysis}
-\@writefile{toc}{\contentsline {paragraph}{Third use: the optimality yardstick.}{5}{section*.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Why it is affordable.}{5}{section*.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Risks.}{5}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Idea.}{5}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What it delivers.}{5}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Caveats.}{5}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Why it is affordable.}{5}{section*.14}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}I.3\hskip 1em\relax Bilevel, differentiable selection}{5}{subsection.3.3}\protected@file@percent }
 \newlabel{sec:bilevel}{{3.3}{5}{I.3\quad Bilevel, differentiable selection}{subsection.3.3}{}}
 \newlabel{sec:bilevel@cref}{{[subsection][3][3]3.3}{[1][5][]5}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}I.4\hskip 1em\relax A learned model of set quality}{5}{subsection.3.4}\protected@file@percent }
-\newlabel{sec:setfn}{{3.4}{5}{I.4\quad A learned model of set quality}{subsection.3.4}{}}
-\newlabel{sec:setfn@cref}{{[subsection][4][3]3.4}{[1][5][]5}}
+\citation{nemhauser1978analysis}
 \citation{hu2020gpa}
 \citation{chien2021gprgnn}
 \citation{he2021bernnet}
@@ -75,6 +73,9 @@
 \citation{zhang2021ccassg}
 \citation{zbontar2021barlow,bardes2022vicreg}
 \citation{hou2022graphmae}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}I.4\hskip 1em\relax A learned model of set quality}{6}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:setfn}{{3.4}{6}{I.4\quad A learned model of set quality}{subsection.3.4}{}}
+\newlabel{sec:setfn@cref}{{[subsection][4][3]3.4}{[1][5][]6}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.5}I.5\hskip 1em\relax A selector policy trained across graphs}{6}{subsection.3.5}\protected@file@percent }
 \newlabel{sec:policy}{{3.5}{6}{I.5\quad A selector policy trained across graphs}{subsection.3.5}{}}
 \newlabel{sec:policy@cref}{{[subsection][5][3]3.5}{[1][6][]6}}
@@ -84,49 +85,45 @@
 \@writefile{toc}{\contentsline {section}{\numberline {4}Part II: modern deep learning}{6}{section.4}\protected@file@percent }
 \newlabel{sec:part2}{{4}{6}{Part II: modern deep learning}{section.4}{}}
 \newlabel{sec:part2@cref}{{[section][4][]4}{[1][6][]6}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}II.1\hskip 1em\relax SSL embeddings as $\mathbf  {Z}$ and as candidate columns}{6}{subsection.4.1}\protected@file@percent }
-\newlabel{sec:ssl}{{4.1}{6}{II.1\quad SSL embeddings as $\Z $ and as candidate columns}{subsection.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}II.1\hskip 1em\relax SSL embeddings as $\mathbf  {Z}$}{6}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:ssl}{{4.1}{6}{II.1\quad SSL embeddings as $\Z $}{subsection.4.1}{}}
 \newlabel{sec:ssl@cref}{{[subsection][1][4]4.1}{[1][6][]6}}
-\@writefile{toc}{\contentsline {paragraph}{Candidate methods.}{6}{section*.14}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Two uses, in order.}{6}{section*.15}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Two checks.}{7}{section*.16}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Fairness.}{7}{section*.17}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}II.2\hskip 1em\relax A frozen SSL encoder with a linear probe as a decoder}{7}{subsection.4.2}\protected@file@percent }
-\newlabel{sec:probe}{{4.2}{7}{II.2\quad A frozen SSL encoder with a linear probe as a decoder}{subsection.4.2}{}}
-\newlabel{sec:probe@cref}{{[subsection][2][4]4.2}{[1][7][]7}}
+\@writefile{toc}{\contentsline {paragraph}{Candidate methods.}{6}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Use and checks.}{6}{section*.16}\protected@file@percent }
 \citation{sorscher2022beyond}
 \citation{wu2019featprop}
 \citation{assran2023ijepa}
 \citation{skenderi2025graphjepa}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}II.3\hskip 1em\relax SSL prototypes as a warm start and as a baseline}{8}{subsection.4.3}\protected@file@percent }
-\newlabel{sec:proto}{{4.3}{8}{II.3\quad SSL prototypes as a warm start and as a baseline}{subsection.4.3}{}}
-\newlabel{sec:proto@cref}{{[subsection][3][4]4.3}{[1][8][]8}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}II.4\hskip 1em\relax A JEPA-style pretext task that mirrors the landmark problem}{8}{subsection.4.4}\protected@file@percent }
-\newlabel{sec:jepa}{{4.4}{8}{II.4\quad A JEPA-style pretext task that mirrors the landmark problem}{subsection.4.4}{}}
-\newlabel{sec:jepa@cref}{{[subsection][4][4]4.4}{[1][8][]8}}
-\@writefile{toc}{\contentsline {paragraph}{Idea.}{8}{section*.18}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Two uses.}{8}{section*.19}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Risks.}{8}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}II.2\hskip 1em\relax A frozen SSL encoder with a linear probe as a decoder}{7}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:probe}{{4.2}{7}{II.2\quad A frozen SSL encoder with a linear probe as a decoder}{subsection.4.2}{}}
+\newlabel{sec:probe@cref}{{[subsection][2][4]4.2}{[1][7][]7}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}II.3\hskip 1em\relax SSL prototypes as a coverage warm start}{7}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:proto}{{4.3}{7}{II.3\quad SSL prototypes as a coverage warm start}{subsection.4.3}{}}
+\newlabel{sec:proto@cref}{{[subsection][3][4]4.3}{[1][7][]7}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}II.4\hskip 1em\relax A JEPA-style pretext task that mirrors the landmark problem}{7}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:jepa}{{4.4}{7}{II.4\quad A JEPA-style pretext task that mirrors the landmark problem}{subsection.4.4}{}}
+\newlabel{sec:jepa@cref}{{[subsection][4][4]4.4}{[1][7][]7}}
 \citation{zhao2024graphany}
 \citation{eremeev2026graphpfn}
 \citation{hollmann2023tabpfn}
 \citation{radford2021clip}
 \citation{khosla2020supcon}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}II.5\hskip 1em\relax In-context foundation-model decoders}{9}{subsection.4.5}\protected@file@percent }
-\newlabel{sec:icl}{{4.5}{9}{II.5\quad In-context foundation-model decoders}{subsection.4.5}{}}
-\newlabel{sec:icl@cref}{{[subsection][5][4]4.5}{[1][8][]9}}
-\@writefile{toc}{\contentsline {paragraph}{Two uses.}{9}{section*.21}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Caveat: label leakage through pretraining.}{9}{section*.22}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}II.6\hskip 1em\relax A note on joint embeddings of nodes and classes}{9}{subsection.4.6}\protected@file@percent }
-\newlabel{sec:joint}{{4.6}{9}{II.6\quad A note on joint embeddings of nodes and classes}{subsection.4.6}{}}
-\newlabel{sec:joint@cref}{{[subsection][6][4]4.6}{[1][9][]9}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Suggested order}{9}{section.5}\protected@file@percent }
-\newlabel{sec:order}{{5}{9}{Suggested order}{section.5}{}}
-\newlabel{sec:order@cref}{{[section][5][]5}{[1][9][]9}}
-\@writefile{toc}{\contentsline {paragraph}{Decision point after step 1.}{9}{section*.23}\protected@file@percent }
 \bibstyle{plainnat}
 \bibdata{refs,dl_ideas}
 \bibcite{assran2023ijepa}{{1}{2023}{{Assran et~al.}}{{Assran, Duval, Misra, Bojanowski, Vincent, Rabbat, LeCun, and Ballas}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}II.5\hskip 1em\relax In-context foundation-model decoders}{8}{subsection.4.5}\protected@file@percent }
+\newlabel{sec:icl}{{4.5}{8}{II.5\quad In-context foundation-model decoders}{subsection.4.5}{}}
+\newlabel{sec:icl@cref}{{[subsection][5][4]4.5}{[1][8][]8}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}II.6\hskip 1em\relax A note on joint embeddings of nodes and classes}{8}{subsection.4.6}\protected@file@percent }
+\newlabel{sec:joint}{{4.6}{8}{II.6\quad A note on joint embeddings of nodes and classes}{subsection.4.6}{}}
+\newlabel{sec:joint@cref}{{[subsection][6][4]4.6}{[1][8][]8}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Suggested order}{8}{section.5}\protected@file@percent }
+\newlabel{sec:order}{{5}{8}{Suggested order}{section.5}{}}
+\newlabel{sec:order@cref}{{[section][5][]5}{[1][8][]8}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Suggested order of work. Effort labels are relative estimates.}}{8}{table.3}\protected@file@percent }
+\newlabel{tab:order}{{3}{8}{Suggested order of work. Effort labels are relative estimates}{table.3}{}}
+\newlabel{tab:order@cref}{{[table][3][]3}{[1][8][]8}}
+\@writefile{toc}{\contentsline {paragraph}{Decision point after step 1.}{8}{section*.17}\protected@file@percent }
 \bibcite{bardes2022vicreg}{{2}{2022}{{Bardes et~al.}}{{Bardes, Ponce, and LeCun}}}
 \bibcite{bilmes2017dsf}{{3}{2017}{{Bilmes and Bai}}{{}}}
 \bibcite{borsos2020coresets}{{4}{2020}{{Borsos et~al.}}{{Borsos, Mutn{\'y}, and Krause}}}
@@ -136,9 +133,6 @@
 \bibcite{du2019gntk}{{8}{2019}{{Du et~al.}}{{Du, Hou, P{\'o}czos, Salakhutdinov, Wang, and Xu}}}
 \bibcite{eremeev2026graphpfn}{{9}{2026}{{Eremeev et~al.}}{{Eremeev, Platonov, Bazhenov, Babenko, and Prokhorenkova}}}
 \bibcite{grill2020byol}{{10}{2020}{{Grill et~al.}}{{Grill, Strub, Altch{\'e}, Tallec, Richemond, et~al.}}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Suggested order of work.}}{10}{table.3}\protected@file@percent }
-\newlabel{tab:order}{{3}{10}{Suggested order of work}{table.3}{}}
-\newlabel{tab:order@cref}{{[table][3][]3}{[1][9][]10}}
 \bibcite{he2021bernnet}{{11}{2021}{{He et~al.}}{{He, Wei, Huang, and Xu}}}
 \bibcite{he2022chebnetii}{{12}{2022}{{He et~al.}}{{He, Wei, and Wen}}}
 \bibcite{hollmann2023tabpfn}{{13}{2023}{{Hollmann et~al.}}{{Hollmann, M{\"u}ller, Eggensperger, and Hutter}}}
@@ -163,4 +157,4 @@
 \bibcite{zbontar2021barlow}{{32}{2021}{{Zbontar et~al.}}{{Zbontar, Jing, Misra, LeCun, and Deny}}}
 \bibcite{zhang2021ccassg}{{33}{2021}{{Zhang et~al.}}{{Zhang, Wu, Yan, Wipf, and Yu}}}
 \bibcite{zhao2024graphany}{{34}{2024}{{Zhao et~al.}}{{Zhao, Zhu, Galkin, Mostafa, Bronstein, and Tang}}}
-\gdef \@abspage@last{12}
+\gdef \@abspage@last{11}
